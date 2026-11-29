@@ -1,0 +1,40 @@
+name: Read-only OptiSpec log diagnostic
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/diagnose-optispec-logs.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: self-hosted
+    timeout-minutes: 5
+    steps:
+      - name: Inspect deployed parser and source counts
+        shell: powershell
+        run: |
+          Set-Location C:\MSUO\Observatory
+          @'
+          import server, collections, json, re
+          from pathlib import Path
+          for src in server.CONFIG.get("sources", []):
+              print("SOURCE", src.get("name"), "mode", src.get("persistence"), "startup", src.get("startup"))
+              p=Path(src["path"])
+              print("accessible", p.exists())
+              for f in server.files_in_source(p, src.get("filenames","")):
+                  try:
+                      t=server.read_log(f,max_bytes=None)
+                      rows=server.extract_events(t,src,f.name,server.CONFIG.get("operations",[]))
+                      print("bytes",f.stat().st_size,"begins",t.count("Kernel Authenticating Application License"),"finishes",t.count("Request Lifecycle Completed"),"parsed",len(rows))
+                      print("operations",dict(collections.Counter(x["operation"] for x in rows)))
+                      print("recent",[(x["operation"],x["end_utc"]) for x in sorted(rows,key=lambda x:x["end_utc"],reverse=True)[:10]])
+                      print("metadata actions",dict(collections.Counter(server.OPERATION_PATTERN.findall(t))))
+                      print("logic actions",dict(collections.Counter(server.LOGIC_NODE_PATTERN.findall(t))))
+                  except Exception as e:
+                      print("read/parse error",type(e).__name__)
+          records,status,warnings=server.scan_all()
+          print("aggregated source/operation",[(str(k),v) for k,v in collections.Counter((x["source"],x["operation"]) for x in records).items()])
+          print("warnings count",len(warnings))
+          '@ | python -
+          if ($LASTEXITCODE -ne 0) { throw 'Diagnostic failed' }
