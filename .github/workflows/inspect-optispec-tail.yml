@@ -33,8 +33,8 @@ jobs:
                       msg=re.sub(r"[\w.+-]+@[\w.-]+\.[A-Za-z]+","[email]",msg)
                       msg=re.sub(r"(?i)(token|password|secret|key)\s*[:=]\s*\S+","[redacted]",msg)
                       if re.search(r"(?i)exception|error|fail|denied|deadline|unavailable",msg):
-                          print("ERROR category",re.findall(r"(?i)\b(?:[A-Za-z]+Exception|PERMISSION_DENIED|UNAVAILABLE|DEADLINE_EXCEEDED|UNAUTHENTICATED|failed|error)\b",msg),server.TIME_PATTERN.search(line).group(1))
-                      elif re.search(r"(?i)metadata staged|logic node discovered|request lifecycle completed|kernel authenticating|persist|firestore|write|readfromdb|sign.in|sign.up",msg):
+                          print("ERROR detail",re.sub(r"(?i)https?://\S+|[A-Za-z0-9_+/=-]{24,}|\{.*\}|\[.*\]","[redacted]",msg)[:350],server.TIME_PATTERN.search(line).group(1))
+                      else:
                           # Print only fixed diagnostic message prefix, no dynamic values
                           print(server.TIME_PATTERN.search(line).group(1), re.split(r"[:=]",msg,maxsplit=1)[0][:140])
               daily=collections.defaultdict(collections.Counter)
