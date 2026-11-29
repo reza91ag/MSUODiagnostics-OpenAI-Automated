@@ -1,0 +1,53 @@
+name: Inspect latest OptiSpec log read-only
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/inspect-optispec-tail.yml']
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: self-hosted
+    environment: production
+    steps:
+      - shell: powershell
+        env:
+          MSUO_DEPLOY_DIR: ${{ vars.MSUO_DEPLOY_DIR }}
+        run: |
+          $target = $env:MSUO_DEPLOY_DIR
+          if (-not $target) { $target = 'C:\MSUO\Observatory' }
+          Set-Location -LiteralPath $target
+          @'
+          import server,re,collections
+          from pathlib import Path
+          src=next(s for s in server.CONFIG["sources"] if s["name"]=="OptiSpec")
+          p=server.files_in_source(Path(src["path"]),src.get("filenames",""))[0]
+          for label,path in [("LIVE",p),("ORIGINAL",Path(r"C:\MSUO\ResearchLogBackups\20261129T215933Z\OptiSpec.original"))]:
+              blocks=[b for b in server.SNAPSHOT_PATTERN.split(server.read_log(path,max_bytes=None)) if "FULL LOGS" in b]
+              print(label,"snapshots",len(blocks))
+              for block in blocks[-3:]:
+                  print("SNAPSHOT",block.splitlines()[0][:80])
+                  for line in block.split("FULL LOGS",1)[1].splitlines():
+                      if not server.TIME_PATTERN.search(line): continue
+                      msg=line.split("|",1)[0].strip()
+                      msg=re.sub(r"[\w.+-]+@[\w.-]+\.[A-Za-z]+","[email]",msg)
+                      msg=re.sub(r"(?i)(token|password|secret|key)\s*[:=]\s*\S+","[redacted]",msg)
+                      if re.search(r"(?i)exception|error|fail|denied|deadline|unavailable",msg):
+                          print("ERROR category",re.findall(r"(?i)\b(?:[A-Za-z]+Exception|PERMISSION_DENIED|UNAVAILABLE|DEADLINE_EXCEEDED|UNAUTHENTICATED|failed|error)\b",msg),server.TIME_PATTERN.search(line).group(1))
+                      elif re.search(r"(?i)metadata staged|logic node discovered|request lifecycle completed|kernel authenticating|persist|firestore|write|readfromdb|sign.in|sign.up",msg):
+                          # Print only fixed diagnostic message prefix, no dynamic values
+                          print(server.TIME_PATTERN.search(line).group(1), re.split(r"[:=]",msg,maxsplit=1)[0][:140])
+              daily=collections.defaultdict(collections.Counter)
+              for block in blocks:
+                  body=block.split("FULL LOGS",1)[1]
+                  m=server.TIME_PATTERN.search(body)
+                  if not m: continue
+                  d=m.group(1)[:10]
+                  for line in body.splitlines():
+                      if not server.TIME_PATTERN.search(line): continue
+                      msg=line.split("|",1)[0]
+                      for key,pat in [("write",r"(?i)WriteToDB|PersistToDB"),("write_success",r"(?i)(write|persist).{0,80}(success|completed)|success.{0,80}(write|persist)"),("error",r"(?i)exception|permission.denied|deadline.exceeded|unavailable"),("complete",r"Request Lifecycle Completed")]:
+                          if re.search(pat,msg): daily[d][key]+=1
+              print("DAILY",[(d,dict(v)) for d,v in sorted(daily.items()) if d>="2026-11-23"])
+          '@ | py -3 -
+          if ($LASTEXITCODE -ne 0) { throw 'Inspection failed' }
