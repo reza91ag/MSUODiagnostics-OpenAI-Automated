@@ -1,0 +1,116 @@
+name: Backup and curate research logs
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/curate-research-logs.yml']
+permissions:
+  contents: read
+jobs:
+  curate:
+    runs-on: self-hosted
+    environment: production
+    timeout-minutes: 10
+    steps:
+      - name: Back up and verify complete snapshot selection
+        shell: powershell
+        env:
+          MSUO_DEPLOY_DIR: ${{ vars.MSUO_DEPLOY_DIR }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $target = $env:MSUO_DEPLOY_DIR
+          if ([string]::IsNullOrWhiteSpace($target)) { $target = 'C:\MSUO\Observatory' }
+          Set-Location -LiteralPath $target
+          @'
+          import server, os, re, ctypes, msvcrt, hashlib, json, collections, datetime
+          from pathlib import Path
+          from ctypes import wintypes
+          from contextlib import ExitStack
+          TARGET=1065
+          sources={s["name"]:s for s in server.CONFIG["sources"]}
+          maps=server.CONFIG.get("operations", [])
+          def exclusive(path):
+              k=ctypes.WinDLL("kernel32",use_last_error=True)
+              fn=k.CreateFileW
+              fn.argtypes=[wintypes.LPCWSTR,wintypes.DWORD,wintypes.DWORD,ctypes.c_void_p,wintypes.DWORD,wintypes.DWORD,wintypes.HANDLE]
+              fn.restype=wintypes.HANDLE
+              h=fn(str(path),0xC0000000,0,None,3,0x80,None)
+              if h==ctypes.c_void_p(-1).value: raise OSError("Exclusive access unavailable; no logs changed")
+              return os.fdopen(msvcrt.open_osfhandle(h,os.O_BINARY|os.O_RDWR),"r+b")
+          def digest(b): return hashlib.sha256(b).hexdigest()
+          def markers(block):
+              body=block.split("FULL LOGS",1)[-1]
+              lines=[x.split("|",1)[0] for x in body.splitlines() if "|" in x and server.TIME_PATTERN.search(x)]
+              return (sum("Kernel Authenticating Application License" in x for x in lines),sum("Request Lifecycle Completed" in x for x in lines))
+          def curate(raw,src,path,limit):
+              text=raw.decode("utf-8-sig",errors="strict")
+              blocks=server.SNAPSHOT_PATTERN.split(text)
+              assert len(blocks)>1,"Snapshot boundaries not found"
+              accepted=[]; rejected=0; mixed=0
+              for block in blocks:
+                  if not block.strip(): continue
+                  ev=server.extract_events(block,src,path.name,maps)
+                  a,b=markers(block)
+                  if ev:
+                      if a!=b or len(ev)!=a: mixed+=1; continue
+                      accepted.append((block,ev))
+                  else:
+                      rejected+=1
+              print(src["name"],"original parsed",sum(len(e) for _,e in accepted),"discarded non-complete blocks",rejected,"mixed blocks",mixed,flush=True)
+              assert mixed==0,"Mixed complete/incomplete snapshots require individual extraction; no changes"
+              if limit is not None:
+                  chosen=[]; n=0
+                  for block,ev in reversed(accepted):
+                      if n==limit: break
+                      assert n+len(ev)<=limit,"Cannot split multi-request snapshot safely"
+                      chosen.append((block,ev)); n+=len(ev)
+                  assert n==limit,"Not enough completed requests"
+                  accepted=list(reversed(chosen))
+              result="".join(b for b,_ in accepted)
+              expected=[e for _,es in accepted for e in es]
+              actual=server.extract_events(result,src,path.name,maps)
+              assert [e["id"] for e in actual]==[e["id"] for e in expected],"Reparse mismatch"
+              assert markers(result)==(len(actual),len(actual)) or sum(markers(b)[0] for b,_ in accepted)==len(actual)
+              assert len(actual)>0
+              print(src["name"],"retained",len(actual),"operations",dict(collections.Counter(e["operation"] for e in actual)),flush=True)
+              return (b"\xef\xbb\xbf" if raw.startswith(b"\xef\xbb\xbf") else b"")+result.encode("utf-8"),len(actual)
+          with ExitStack() as stack:
+              items={}
+              for name in ("EntryFlow","OptiSpec"):
+                  src=sources[name]
+                  paths=server.files_in_source(Path(src["path"]),src.get("filenames",""))
+                  assert len(paths)==1,"Expected exactly one log per source"
+                  path=paths[0]
+                  f=stack.enter_context(exclusive(path))
+                  items[name]=(src,path,f,f.read())
+              stamp=datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+              archive=Path(r"C:\MSUO\ResearchLogBackups")/stamp
+              for src,path,_,_ in items.values():
+                  root=Path(src["path"]).resolve()
+                  assert not archive.resolve().is_relative_to(root),"Backup directory inside monitored source"
+              archive.mkdir(parents=True,exist_ok=False)
+              for name,(_,_,_,raw) in items.items():
+                  dest=archive/(name+".original")
+                  with dest.open("xb") as f: f.write(raw); f.flush(); os.fsync(f.fileno())
+                  assert digest(dest.read_bytes())==digest(raw)
+                  print(name,"backup SHA256",digest(raw),"bytes",len(raw),flush=True)
+              print("Backup directory",archive,flush=True)
+              prepared={}
+              for name,(src,path,f,raw) in items.items():
+                  prepared[name]=curate(raw,src,path,TARGET if name=="EntryFlow" else None)
+              manifest={"selection":"EntryFlow latest completed snapshots in file order; OptiSpec all complete snapshots; incomplete snapshots excluded; original logs preserved","sources":{n:{"original_sha256":digest(items[n][3]),"retained_sha256":digest(b),"retained_count":count} for n,(b,count) in prepared.items()}}
+              (archive/"manifest.json").write_text(json.dumps(manifest,indent=2),encoding="utf-8")
+              touched=[]
+              try:
+                  for name,(_,_,f,raw) in items.items():
+                      b,count=prepared[name]
+                      touched.append(name)
+                      f.seek(0); f.write(b); f.truncate(); f.flush(); os.fsync(f.fileno())
+                      f.seek(0); assert digest(f.read())==digest(b),"Write verification failed"
+                  print("SUCCESS: both active logs rewritten and verified",flush=True)
+              except BaseException:
+                  for name in touched:
+                      _,_,f,raw=items[name]
+                      f.seek(0); f.write(raw); f.truncate(); f.flush(); os.fsync(f.fileno())
+                  raise
+          '@ | py -3 -
+          if ($LASTEXITCODE -ne 0) { throw 'Curation failed; review output' }
