@@ -9,12 +9,20 @@ permissions:
 jobs:
   inspect:
     runs-on: self-hosted
-    timeout-minutes: 5
+    timeout-minutes: 10
+    environment: production
     steps:
       - name: Inspect deployed parser and source counts
         shell: powershell
+        env:
+          MSUO_DEPLOY_DIR: ${{ vars.MSUO_DEPLOY_DIR }}
         run: |
-          Set-Location C:\MSUO\Observatory
+          $ErrorActionPreference = 'Stop'
+          $target = $env:MSUO_DEPLOY_DIR
+          if ([string]::IsNullOrWhiteSpace($target)) { $target = 'C:\MSUO\Observatory' }
+          Set-Location -LiteralPath $target
+          py -3 -c "import sys; print(sys.version)"
+          if ($LASTEXITCODE -ne 0) { throw 'Python launcher failed' }
           @'
           import server, collections, json, re
           from pathlib import Path
@@ -36,5 +44,5 @@ jobs:
           records,status,warnings=server.scan_all()
           print("aggregated source/operation",[(str(k),v) for k,v in collections.Counter((x["source"],x["operation"]) for x in records).items()])
           print("warnings count",len(warnings))
-          '@ | python -
+          '@ | py -3 -
           if ($LASTEXITCODE -ne 0) { throw 'Diagnostic failed' }
