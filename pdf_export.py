@@ -265,9 +265,9 @@ def render_pdf(data):
     recent = [
         (r.get("end_utc", ""), r.get("source", ""), r.get("operation", ""),
          r.get("persistence", ""), _fmt(r.get("duration_ms")), r.get("startup", ""))
-        for r in data.get("recent", [])[:30]
+        for r in data.get("recent", [])
     ]
     if recent:
-        pdf.table("Recent completed lifecycles", ["Completed (UTC)", "Source", "Operation", "Persistence", "Duration (ms)", "Startup"],
+        pdf.table("Completed lifecycles", ["Completed (UTC)", "Source", "Operation", "Persistence", "Duration (ms)", "Startup"],
                   [173, 155, 154, 100, 108, 68], recent)
     return pdf.bytes()
