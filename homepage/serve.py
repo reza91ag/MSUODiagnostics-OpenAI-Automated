@@ -14,16 +14,20 @@ def main():
     directory = Path(__file__).parent
     html = "text/html; charset=utf-8"
     methodology = (html, (directory / "methodology.html").read_bytes())
+    getting_started = (html, (directory / "getting-started.html").read_bytes())
     routes = {
         "/": (html, (directory / "index.html").read_bytes()),
         "/methodology": methodology,
         "/methodology/": methodology,
+        "/getting-started": getting_started,
+        "/getting-started/": getting_started,
     }
     sitemap = (
         '<?xml version="1.0" encoding="UTF-8"?>\n'
         '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
         '  <url><loc>https://www.msuo-runtime.io/</loc></url>\n'
         '  <url><loc>https://www.msuo-runtime.io/methodology/</loc></url>\n'
+        '  <url><loc>https://www.msuo-runtime.io/getting-started/</loc></url>\n'
         '</urlset>\n'
     ).encode("utf-8")
     robots = (
