@@ -113,8 +113,20 @@ jobs:
           New-Item -Force -ItemType Directory $target | Out-Null
           $old = Get-ScheduledTask -TaskName 'MSUO-LicenseManager' -ErrorAction SilentlyContinue
           if ($old) { Stop-ScheduledTask -TaskName 'MSUO-LicenseManager' -ErrorAction SilentlyContinue }
-          Get-CimInstance Win32_Process | Where-Object { $_.Name -eq 'dotnet.exe' -and $_.CommandLine -like '*MSUO.LicenseManager.dll*' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force }
-          Copy-Item "$env:RUNNER_TEMP\msuo-license-publish\*" $target -Recurse -Force
+          Get-CimInstance Win32_Process | Where-Object { $_.Name -eq 'dotnet.exe' -and $_.CommandLine -like '*MSUO.LicenseManager.dll*' } | ForEach-Object {
+            $processId = $_.ProcessId
+            Stop-Process -Id $processId -Force -ErrorAction SilentlyContinue
+            Wait-Process -Id $processId -Timeout 15 -ErrorAction SilentlyContinue
+          }
+          for ($attempt = 1; $attempt -le 6; $attempt++) {
+            try {
+              Copy-Item "$env:RUNNER_TEMP\msuo-license-publish\*" $target -Recurse -Force -ErrorAction Stop
+              break
+            } catch [System.IO.IOException] {
+              if ($attempt -eq 6) { throw }
+              Start-Sleep -Seconds 2
+            }
+          }
           $launcher = @'
           $env:GOOGLE_APPLICATION_CREDENTIALS = 'C:\MSUO\Secrets\firebase-service-account.json'
           $env:SIGNING_PRIVATE_KEY_PATH = 'C:\MSUO\Secrets\MSUO_signing_private.pem'
