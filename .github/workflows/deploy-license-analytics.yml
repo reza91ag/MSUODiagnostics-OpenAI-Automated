@@ -1,0 +1,62 @@
+name: Deploy MSUO License Analytics
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'license-analytics/**'
+      - '.github/workflows/deploy-license-analytics.yml'
+permissions:
+  contents: read
+concurrency:
+  group: msuo-license-analytics
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: self-hosted
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '9.0.x'
+      - name: Publish and deploy
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $target = 'C:\MSUO\LicenseAnalytics'
+          $stage = Join-Path $env:RUNNER_TEMP 'msuo-analytics-publish'
+          $credential = 'C:\MSUO\Secrets\firebase-service-account.json'
+          if (!(Test-Path $credential)) { throw 'Existing Firebase credentials missing' }
+          dotnet publish .\license-analytics\MSUO.LicenseAnalytics.csproj -c Release -o $stage
+          if ($LASTEXITCODE -ne 0) { throw 'Publish failed' }
+          $old = Get-ScheduledTask -TaskName 'MSUO-LicenseAnalytics' -ErrorAction SilentlyContinue
+          if ($old) { Stop-ScheduledTask -TaskName 'MSUO-LicenseAnalytics' -ErrorAction SilentlyContinue }
+          Get-CimInstance Win32_Process | Where-Object { $_.Name -eq 'dotnet.exe' -and $_.CommandLine -like '*MSUO.LicenseAnalytics.dll*' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
+          if (Get-NetTCPConnection -LocalPort 9000 -State Listen -ErrorAction SilentlyContinue) { throw 'Port 9000 already occupied' }
+          New-Item -ItemType Directory -Force $target | Out-Null
+          Copy-Item "$stage\*" $target -Recurse -Force
+          $launcher = @'
+          $env:GOOGLE_APPLICATION_CREDENTIALS = 'C:\MSUO\Secrets\firebase-service-account.json'
+          Set-Location 'C:\MSUO\LicenseAnalytics'
+          & dotnet 'C:\MSUO\LicenseAnalytics\MSUO.LicenseAnalytics.dll' *> 'C:\MSUO\LicenseAnalytics\startup.log'
+          exit $LASTEXITCODE
+          '@
+          Set-Content "$target\start.ps1" $launcher -Encoding UTF8
+          $action = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument '-NoProfile -ExecutionPolicy Bypass -File C:\MSUO\LicenseAnalytics\start.ps1'
+          $settings = New-ScheduledTaskSettingsSet -ExecutionTimeLimit (New-TimeSpan -Seconds 0) -RestartCount 3 -RestartInterval (New-TimeSpan -Minutes 1)
+          Register-ScheduledTask -TaskName 'MSUO-LicenseAnalytics' -Action $action -Trigger (New-ScheduledTaskTrigger -AtStartup) -Settings $settings -User SYSTEM -RunLevel Highest -Force | Out-Null
+          Start-ScheduledTask -TaskName 'MSUO-LicenseAnalytics'
+          $ok = $false
+          for ($i=0; $i -lt 20; $i++) {
+            Start-Sleep -Seconds 2
+            try {
+              $data = Invoke-RestMethod 'http://127.0.0.1:9000/api/activity' -TimeoutSec 10
+              if ($null -eq $data.total) { throw 'Missing count' }
+              foreach ($row in $data.rows) { if ($row.email -notmatch '^\*{5}(@[^@]+)?$') { throw 'Masking check failed' } }
+              $page = Invoke-WebRequest 'http://127.0.0.1:9000/' -UseBasicParsing -TimeoutSec 5
+              if ($page.StatusCode -eq 200) { $ok = $true; break }
+            } catch { }
+          }
+          if (!$ok) { throw 'Analytics health or Firestore check failed' }
+          Write-Host 'Analytics dashboard and Firestore masking checks passed on port 9000'
