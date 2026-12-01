@@ -46,17 +46,25 @@ jobs:
           $action = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument '-NoProfile -ExecutionPolicy Bypass -File C:\MSUO\LicenseAnalytics\start.ps1'
           $settings = New-ScheduledTaskSettingsSet -ExecutionTimeLimit (New-TimeSpan -Seconds 0) -RestartCount 3 -RestartInterval (New-TimeSpan -Minutes 1)
           Register-ScheduledTask -TaskName 'MSUO-LicenseAnalytics' -Action $action -Trigger (New-ScheduledTaskTrigger -AtStartup) -Settings $settings -User SYSTEM -RunLevel Highest -Force | Out-Null
-          Start-ScheduledTask -TaskName 'MSUO-LicenseAnalytics'
+          $tracking = $env:RUNNER_TRACKING_ID
+          try {
+            $env:RUNNER_TRACKING_ID = ''
+            $proc = Start-Process -FilePath 'powershell.exe' -ArgumentList '-NoProfile -ExecutionPolicy Bypass -File C:\MSUO\LicenseAnalytics\start.ps1' -PassThru -WindowStyle Hidden
+          } finally { $env:RUNNER_TRACKING_ID = $tracking }
           $ok = $false
           for ($i=0; $i -lt 20; $i++) {
             Start-Sleep -Seconds 2
             try {
+              $health = Invoke-RestMethod 'http://127.0.0.1:9000/health' -TimeoutSec 5
               $data = Invoke-RestMethod 'http://127.0.0.1:9000/api/activity' -TimeoutSec 10
               if ($null -eq $data.total) { throw 'Missing count' }
               foreach ($row in $data.rows) { if ($row.email -notmatch '^\*{5}(@[^@]+)?$') { throw 'Masking check failed' } }
               $page = Invoke-WebRequest 'http://127.0.0.1:9000/' -UseBasicParsing -TimeoutSec 5
               if ($page.StatusCode -eq 200) { $ok = $true; break }
-            } catch { }
+            } catch { Write-Host ('Health check: ' + $_.Exception.Message) }
           }
-          if (!$ok) { throw 'Analytics health or Firestore check failed' }
+          if (!$ok) {
+            if (Test-Path "$target\startup.log") { Get-Content "$target\startup.log" -Tail 40 | ForEach-Object { $_ -replace '[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}', '[email-redacted]' } }
+            throw 'Analytics health or Firestore check failed'
+          }
           Write-Host 'Analytics dashboard and Firestore masking checks passed on port 9000'
