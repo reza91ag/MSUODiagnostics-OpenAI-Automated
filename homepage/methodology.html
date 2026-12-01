@@ -30,10 +30,10 @@ section{border-top:1px solid var(--line);margin-bottom:2rem}figure{margin:1.3rem
 <h1>MSUO™ Scenario-Driven Engineering Methodology</h1>
 <div class="intro"><p>MSUO was developed through a repeatable, scenario-driven engineering process. For each selected execution objective, the implementation was iteratively stabilized and then exercised under a demonstration phase. The Git history and WatchDog execution records make those development stages inspectable.</p></div>
 <div class="layout">
-<nav class="contents" aria-label="On this page"><strong>On this page</strong><ul><li><a href="#1-the-engineering-cycle">1. The Engineering Cycle</a></li><li><a href="#2-recorded-scenario-progression">2. Recorded Scenario Progression</a></li><li><a href="#5-kernel-level-scenarios">5. Kernel-Level Scenarios</a></li><li><a href="#6-entryflow-lite-application-scenarios">6. EntryFlow Lite Application Scenarios</a></li><li><a href="#7-additional-git-recorded-phases">7. Additional Git-Recorded Phases</a></li><li><a href="#8-inspectable-engineering-evidence">8. Inspectable Engineering Evidence</a></li><li><a href="#9-engineering-conclusion">9. Engineering Conclusion</a></li></ul></nav>
+<nav class="contents" aria-label="On this page"><strong>On this page</strong><ul><li><a href="#1-the-engineering-cycle">1. The Engineering Cycle</a></li><li><a href="#2-recorded-scenario-progression">2. Recorded Scenario Progression</a></li><li><a href="#5-kernel-level-scenarios">5. Kernel-Level Scenarios</a></li><li><a href="#6-entryflow-lite-application-scenarios">6. EntryFlow Lite Application Scenarios</a></li><li><a href="#7-additional-git-recorded-phases">7. Additional Git-Recorded Phases</a></li><li><a href="#8-inspectable-engineering-evidence">8. Inspectable Engineering Evidence</a></li><li><a href="#9-engineering-conclusion">9. Summary</a></li></ul></nav>
 <article><section><h2 id="1-the-engineering-cycle">1. The Engineering Cycle</h2>
 <figure><a href="/methodology/figure-1.webp"><img src="/methodology/figure-1.webp" width="1766" height="1281" alt="Figure 1. The recurring Choose → Stabilization → Demonstration → Next Scenario loop." loading="lazy"></a><figcaption>Figure 1. The recurring Choose → Stabilization → Demonstration → Next Scenario loop.</figcaption></figure>
-<p>Choose Scenario — Define a concrete execution objective. Stabilization — Implement, execute, correct and refine the relevant kernel or application logic. Demonstration — Exercise the scenario, preserve execution records, and continue to the next objective.</p>
+<p>Choose Scenario: Define a concrete execution objective. Stabilization: Implement, execute, correct and refine the relevant kernel or application logic. Demonstration: Exercise the scenario, preserve execution records, and continue to the next objective.</p>
 <p>Commit naming convention:</p>
 <pre><code>[ReAg]:MSUO-Stabilization - Scenario: &lt;Scenario Name&gt; - &lt;Iteration&gt;</code></pre>
 <pre><code>[ReAg]:MSUO-Demonstration - Scenario: &lt;Scenario Name&gt; - &lt;Iteration&gt;</code></pre>
@@ -42,80 +42,80 @@ section{border-top:1px solid var(--line);margin-bottom:2rem}figure{margin:1.3rem
 <figure><a href="/methodology/figure-2.webp"><img src="/methodology/figure-2.webp" width="1420" height="2151" alt="Figure 2. WatchDog scenario groups and two additional Git-recorded phases." loading="lazy"></a><figcaption>Figure 2. WatchDog scenario groups and two additional Git-recorded phases.</figcaption></figure>
 <p>The diagram is a scenario inventory in development order, not a claim that the last two Git-only phases occurred after every WatchDog event; their dates are explicitly shown.</p>
 </section><section><h2 id="5-kernel-level-scenarios">5. Kernel-Level Scenarios</h2>
-<h3>01 — Write to Database</h3>
+<h3>01. Write to Database</h3>
 <p>June 10–12, 2026 | Stabilization: 82 | Demonstration: 3</p>
 <p>Stabilization Git reference:</p>
 <pre><code>[ReAg]:MSUO-Stabilization - Scenario: Write to Database - 001</code></pre>
 <p>Demonstration Git / WatchDog reference:</p>
 <pre><code>[ReAg]:MSUO-Demonstraion - Scenario: Write to Database 001</code></pre>
-<h3>02 — Thread Continuation for Data Dependency Resolution</h3>
+<h3>02. Thread Continuation for Data Dependency Resolution</h3>
 <p>June 13–14, 2026 | Stabilization: 90 | Demonstration: 1</p>
 <p>Stabilization Git reference:</p>
 <pre><code>[ReAg]:MSUO-Stabilization - Scenario: Thread Continuation for Data Dependency Resolution - 000</code></pre>
 <p>Demonstration Git / WatchDog reference:</p>
 <pre><code>[ReAg]:MSUO-Demonstration - Scenario: Thread Continuation for Data Dependency Resolution - 000</code></pre>
-<h3>03 — Read from Database</h3>
+<h3>03. Read from Database</h3>
 <p>June 14, 2026 | Stabilization: 26 | Demonstration: 19</p>
 <p>Stabilization Git reference:</p>
 <pre><code>[ReAg]:MSUO-Stabilization - Scenario: Read From DB 000</code></pre>
 <p>Demonstration Git / WatchDog reference:</p>
 <pre><code>[ReAg]:MSUO-Demonstration - Scenario: ReadFromDB - LatestLogs 001</code></pre>
-<h3>04 — Multi-Endpoint Integration</h3>
+<h3>04. Multi-Endpoint Integration</h3>
 <p>June 22–July 27, 2026 | Stabilization: 441 | Demonstration: 1</p>
 <p>Stabilization Git reference:</p>
 <pre><code>[ReAg]:MSUO-Stabilization - Scenario: Multi-Endpoint Integration-021</code></pre>
 <p>Demonstration Git / WatchDog reference:</p>
 <p>WatchDog: Multi-Endpoint - Demonstration; associated Git reference retains a stabilization label.</p>
 </section><section><h2 id="6-entryflow-lite-application-scenarios">6. EntryFlow Lite Application Scenarios</h2>
-<h3>05 — Initial EntryFlow Lite Stabilization</h3>
-<p>July 28, 2026 | Stabilization: 9 | Demonstration: —</p>
+<h3>05. Initial EntryFlow Lite Stabilization</h3>
+<p>July 28, 2026 | Stabilization: 9 | Demonstration: Not recorded</p>
 <p>Stabilization Git / WatchDog reference:</p>
 <pre><code>[ReAg]:MSUO-Stabilization - Scenario: EntryFlow Lite - 001</code></pre>
 <p>Demonstration Git / WatchDog reference:</p>
 <p>Not separately labeled in the snapshot set.</p>
-<h3>06 — Sign-Up / Sign-In</h3>
+<h3>06. Sign-Up / Sign-In</h3>
 <p>August 1–9, 2026 | Stabilization: 125 | Demonstration: 11</p>
 <p>Stabilization Git / WatchDog reference:</p>
 <pre><code>[ReAg]:MSUO-Stabilization - Scenario: EntryFlow Lite - 001</code></pre>
 <p>Demonstration Git / WatchDog reference:</p>
 <pre><code>[ReAg]:MSUO-Demonstration - Scenario: EntryFlow Lite - SignUp/SignIn - 002</code></pre>
 <p>WatchDog records Sign-Up (69) and Sign-In (56) stabilization separately; the demonstrated phase is combined.</p>
-<h3>07 — ResetPassword</h3>
+<h3>07. ResetPassword</h3>
 <p>August 9–11, 2026 | Stabilization: 66 | Demonstration: 2</p>
 <p>Stabilization Git / WatchDog reference:</p>
 <pre><code>[ReAg]:MSUO-Demonstration - Scenario: EntryFlow Lite - SignUp/SignIn - 006</code></pre>
 <p>Demonstration Git / WatchDog reference:</p>
 <pre><code>[ReAg]:MSUO-Demonstration - Scenario: EntryFlow Lite - ResetPassword - 001</code></pre>
 <p>The stabilization snapshots have WatchDog Scenario: Entryflow-Lite - Stabilization - ResetPassword; some associated commits retained legacy SignUp/SignIn labels.</p>
-<h3>08 — CRUD / DUP-Native Operations</h3>
+<h3>08. CRUD / DUP-Native Operations</h3>
 <p>August 14–19, 2026 | Stabilization: 584 | Demonstration: 8</p>
 <p>Stabilization Git / WatchDog reference:</p>
 <pre><code>[ReAg]:MSUO-Stabilization - Scenario: EntryFlow Lite - Crud - 001</code></pre>
 <p>Demonstration Git / WatchDog reference:</p>
 <pre><code>[ReAg]:MSUO-Demonstration - Scenario: EntryFlow Lite - Crud - 001</code></pre>
 <p>Includes DUP-native CRUD and tree search, database read/persistence, and authorization-key validation extensions.</p>
-<h3>09 — PDF Generation</h3>
+<h3>09. PDF Generation</h3>
 <p>August 19–20, 2026 | Stabilization: 7 | Demonstration: 23</p>
 <p>Stabilization Git / WatchDog reference:</p>
 <pre><code>[ReAg]:MSUO-Stablilization - Scenario: EntryFlow Lite - PDF Generation - 001</code></pre>
 <p>Demonstration Git / WatchDog reference:</p>
 <pre><code>[ReAg]:MSUO-Demonstration - Scenario: EntryFlow Lite - PDF Generation - 001</code></pre>
-<h3>10 — PDF Generation / Warm-Startup Optimization</h3>
-<p>August 21, 2026 | Stabilization: — | Demonstration: 5</p>
+<h3>10. PDF Generation / Warm-Startup Optimization</h3>
+<p>August 21, 2026 | Stabilization: Not recorded | Demonstration: 5</p>
 <p>Stabilization Git / WatchDog reference:</p>
 <p>No separately labeled stabilization record established.</p>
 <p>Demonstration Git / WatchDog reference:</p>
 <p>WatchDog: Entryflow-Lite - Demonstration - PDF Generation/ Speed Optimization via Warm-Startup</p>
 <p>WatchDog captures show GitAutomation_Failed/ instead of a usable scenario-specific commit reference.</p>
 </section><section><h2 id="7-additional-git-recorded-phases">7. Additional Git-Recorded Phases</h2>
-<h3>11 — Offline-First Persistence Speed Optimization</h3>
-<p>August 20, 2026 | Stabilization: Git 001–005 | Demonstration: —</p>
+<h3>11. Offline-First Persistence Speed Optimization</h3>
+<p>August 20, 2026 | Stabilization: Git 001–005 | Demonstration: Not recorded</p>
 <p>Stabilization:</p>
 <pre><code>[ReAg]:MSUO-Stablilization - Scenario: EntryFlow Lite - Speed Optimization via Offline-First Persistence - 001</code></pre>
 <p>Demonstration:</p>
 <p>No separate exact-label WatchDog demonstration identified.</p>
-<h3>12 — EntryFlow Lite Release 1.0.0</h3>
-<p>August 20–September 7, 2026 | Stabilization: — | Demonstration: Git 001–002</p>
+<h3>12. EntryFlow Lite Release 1.0.0</h3>
+<p>August 20–September 7, 2026 | Stabilization: Not recorded | Demonstration: Git 001–002</p>
 <p>Stabilization:</p>
 <p>No separate stabilization label for release.</p>
 <p>Demonstration:</p>
@@ -124,7 +124,7 @@ section{border-top:1px solid var(--line);margin-bottom:2rem}figure{margin:1.3rem
 <figure><a href="/methodology/figure-3.webp"><img src="/methodology/figure-3.webp" width="1560" height="1146" alt="Figure 3. Git commit, implementation state and WatchDog execution evidence." loading="lazy"></a><figcaption>Figure 3. Git commit, implementation state and WatchDog execution evidence.</figcaption></figure>
 <p>Git commit messages document scenario-designated changes; a commit hash anchors a particular code state. WatchDog logs record the scenario used to exercise that state, execution timestamps, runtime traces, and observed behavior. Logged mutation measurements provide additional information about the code changed between observed builds.</p>
 <p>For ResetPassword stabilization, the repository author’s comments explicitly distinguish legacy Git commit labels from the authoritative WatchDog Scenario field. Therefore, historical scenario classification follows the WatchDog label, while commit messages preserve the source-state reference.</p>
-<h3>13 — OptiSpec IoT Dashboard — Full MSUO Logic Swap</h3>
+<h3>13. OptiSpec IoT Dashboard: Full MSUO Logic Swap</h3>
 <p><b>Git commit date:</b> November 20, 2026, 10:25:24 CET</p>
 <p><b>Development phase:</b> Cross-Application Integration / Full MSUO Logic Swap</p>
 <p><b>Original Git commit message:</b></p>
@@ -143,12 +143,12 @@ section{border-top:1px solid var(--line);margin-bottom:2rem}figure{margin:1.3rem
 <li><b>10 WatchDog scenario groups</b></li>
 <li><b>3 additional Git-recorded phases</b></li>
 <li><b>466 Git commit records</b></li>
-<li><b>Development history: April 4 – November 20, 2026</b></li>
+<li><b>Development history: April 4 to November 20, 2026</b></li>
 </ul>
 <p>OptiSpec extends the documented engineering history beyond the EntryFlow demonstration and establishes a recorded cross-application integration milestone.</p>
-</section><section><h2 id="9-engineering-conclusion">9. Engineering Conclusion</h2>
+</section><section><h2 id="9-engineering-conclusion">9. Summary</h2>
 <p>The preserved records demonstrate a deliberate progression of scenario selection, iterative stabilization, and scenario-specific demonstration across kernel and application functionality. The combination of Git evolution and WatchDog observations makes the engineering process independently inspectable rather than merely retrospective.</p>
-<p><b>MSUO — Scenario-driven development, empirically recorded.</b></p>
+<p><b>MSUO: Scenario-driven development, empirically recorded.</b></p>
 <p>Sources: MSUO, Git History; Watchdog-Log-Till27-07; Watchdog-Log-EntryFlow-Full; overlapping WatchDog extracts. Reviewed November 2026.</p></section>
 <p class="methodology-credit">© 2026 Reza Aghideh</p>
 </article>
