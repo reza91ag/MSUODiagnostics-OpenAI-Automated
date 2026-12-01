@@ -69,7 +69,7 @@ dialog{border:0;border-radius:15px;padding:0;width:min(850px,94vw);box-shadow:0 
     <div class="row"><span class="muted" style="font-size:12px">Auto-refresh every 2 seconds</span><button class="button" id="refreshBtn">Refresh now</button></div>
   </section>
   <section class="metrics">
-    <div class="metric"><small>Completed requests</small><strong id="total"><!--INITIAL_TOTAL--></strong><span class="hint">Across all monitored logs</span></div>
+    <div class="metric"><small>Completed requests</small><strong id="total"><!--INITIAL_TOTAL--></strong><span class="hint">All completed requests matching selected filters</span></div>
     <div class="metric"><small>Fastest momentary</small><strong id="fastest" style="color:var(--teal)"><!--INITIAL_FASTEST--></strong><span class="hint" id="fastestLabel"><!--INITIAL_FASTEST_LABEL--></span></div>
     <div class="metric"><small>Monitored sources</small><strong id="sources"><!--INITIAL_SOURCES--></strong><span class="hint" id="sourcesHint"><!--INITIAL_SOURCES_HINT--></span></div>
     <div class="metric"><small>Last scan</small><strong id="lastScan" style="font-size:22px"><!--INITIAL_LAST_SCAN--></strong><span class="hint" id="lastScanHint">Time shown in UTC</span></div>
@@ -206,7 +206,7 @@ function renderHealth(health){
  for(const op of health.affected_operations){const tr=dom('tr');cell(tr,op.source);cell(tr,op.operation);cell(tr,op.startup+' / '+op.persistence);cell(tr,String(op.excluded));cell(tr,String(op.requests));cell(tr,op.rate_pct+'%');cell(tr,op.concentrated?'Concentrated':'Not concentrated');tbody.append(tr);}
  if(!health.affected_operations.length){const tr=dom('tr');const td=cell(tr,'No anomalies in selected requests.');td.colSpan=7;tbody.append(tr);}
 }
-function render(d){data=d;renderHealth(d.health);syncExportLinks();const groups=d.groups;const available=groups.filter(g=>g.n);$('total').textContent=num(d.total_requests);$('sampleSummary').textContent=`${num(d.selected_count)} requests selected · ${num(d.excluded_count)} outliers excluded · ${num(d.included_count)} used in statistics`;$('sources').textContent=`${d.sources.filter(s=>s.ok).length} / ${d.sources.length}`;$('sourcesHint').textContent=`${d.sources.reduce((a,s)=>a+s.files,0)} log files accessible`;
+function render(d){data=d;renderHealth(d.health);syncExportLinks();const groups=d.groups;const available=groups.filter(g=>g.n);$('total').textContent=num(d.operation_requests);$('sampleSummary').textContent=`${num(d.selected_count)} requests selected · ${num(d.excluded_count)} outliers excluded · ${num(d.included_count)} used in statistics`;$('sources').textContent=`${d.sources.filter(s=>s.ok).length} / ${d.sources.length}`;$('sourcesHint').textContent=`${d.sources.reduce((a,s)=>a+s.files,0)} log files accessible`;
  if(available.length){const best=[...available].sort((a,b)=>a.fastest_ms-b.fastest_ms)[0];$('fastest').textContent=ms(best.fastest_ms);$('fastestLabel').textContent=best.label;}else{$('fastest').textContent='—';$('fastestLabel').textContent='Awaiting samples';}
  $('lastScan').textContent=new Date(d.generated_utc).toLocaleTimeString();$('lastScanHint').textContent='Time shown in local browser time';const ok=d.sources.some(s=>s.ok);$('status').innerHTML=`<span class="dot ${ok?'':'bad'}"></span><span>${ok?'Monitoring live':'No connected source'}</span>`;
  const warn=d.warnings.slice(0,5);$('warnings').replaceChildren();if(warn.length){const w=dom('div',warn.join('\n'),'warning');$('warnings').append(w);}
