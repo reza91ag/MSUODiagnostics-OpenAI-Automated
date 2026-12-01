@@ -1,0 +1,5 @@
+{
+  "RefreshDashboard": "{\"id\":\"RefreshDashboard\",\"actions\":[\"ReadMeasurements\"]}",
+  "AddDevice": "{\"id\":\"AddDevice\",\"actions\":[\"ValidateDevice\",\"PersistDevice\"]}",
+  "SettingsForm": "{\"id\":\"SettingsForm\",\"actions\":[\"SaveSettings\"]}"
+}
