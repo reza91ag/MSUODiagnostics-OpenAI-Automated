@@ -1,0 +1,117 @@
+{
+  "id": "SmartMonitor",
+  "type": "App",
+  "value": null,
+  "children": [
+    {
+      "id": "User001",
+      "type": "User",
+      "value": null,
+      "children": [
+        {
+          "id": "Dashboard",
+          "type": "Page",
+          "value": null,
+          "children": [
+            {
+              "id": "Temperature",
+              "type": "number",
+              "value": 24.5,
+              "children": []
+            },
+            {
+              "id": "Humidity",
+              "type": "number",
+              "value": 62,
+              "children": []
+            },
+            {
+              "id": "SystemStatus",
+              "type": "string",
+              "value": "Operational",
+              "children": []
+            },
+            {
+              "id": "RefreshDashboard",
+              "type": "object",
+              "value": null,
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "Devices",
+          "type": "Page",
+          "value": null,
+          "children": [
+            {
+              "id": "DeviceList",
+              "type": "array",
+              "value": null,
+              "children": [
+                {
+                  "id": "Device001",
+                  "type": "object",
+                  "value": null,
+                  "children": [
+                    {
+                      "id": "Device001_Name",
+                      "type": "string",
+                      "value": "Sensor A",
+                      "children": []
+                    },
+                    {
+                      "id": "Device001_Online",
+                      "type": "boolean",
+                      "value": true,
+                      "children": []
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "AddDevice",
+              "type": "object",
+              "value": null,
+              "children": [
+                {
+                  "id": "NewDeviceName",
+                  "type": "string",
+                  "value": "",
+                  "children": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "Settings",
+          "type": "Page",
+          "value": null,
+          "children": [
+            {
+              "id": "SettingsForm",
+              "type": "object",
+              "value": null,
+              "children": [
+                {
+                  "id": "RefreshInterval",
+                  "type": "number",
+                  "value": 30,
+                  "children": []
+                },
+                {
+                  "id": "NotificationsEnabled",
+                  "type": "boolean",
+                  "value": true,
+                  "children": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
