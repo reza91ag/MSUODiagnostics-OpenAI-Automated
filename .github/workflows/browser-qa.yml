@@ -20,13 +20,6 @@ on:
         description: 'Optional synthetic EntryFlow record ID for cleanup only'
         type: string
         required: false
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/browser-qa.yml'
-      - 'browser-qa/**'
-  schedule:
-    - cron: '2,7,12,17,22,27,32,37,42,47,52,57 * * * *'
 
 permissions:
   contents: read
@@ -54,7 +47,7 @@ jobs:
 
   smoke:
     needs: plan
-    if: always() && !cancelled() && (github.event_name != 'schedule' || needs.plan.outputs.start == 'true')
+    if: always() && !cancelled() && github.event_name == 'workflow_dispatch' && !inputs.continuous
     name: ${{ matrix.app }} smoke test
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -146,11 +139,7 @@ jobs:
   queue-next:
     name: Queue the next continuous cycle
     needs: [plan, smoke, confirm]
-    if: >-
-      always() && !cancelled() &&
-      ((github.event_name == 'workflow_dispatch' && inputs.continuous && !inputs.pdf_only && !inputs.recover_entry_id) ||
-       (github.event_name == 'schedule' && needs.plan.outputs.start == 'true') ||
-       (github.event_name == 'push' && github.event.head_commit.message == 'Start continuous Browser QA'))
+    if: ${{ false }}
     runs-on: ubuntu-latest
     timeout-minutes: 8
     permissions:
