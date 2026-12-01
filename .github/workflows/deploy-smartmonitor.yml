@@ -1,0 +1,59 @@
+name: Deploy SmartMonitor
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'smartmonitor/**'
+      - '.github/workflows/deploy-smartmonitor.yml'
+permissions:
+  contents: read
+concurrency:
+  group: smartmonitor-demo
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: self-hosted
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Build Flutter web
+        working-directory: smartmonitor
+        shell: powershell
+        run: |
+          flutter pub get
+          if ($LASTEXITCODE -ne 0) { throw 'pub get failed' }
+          flutter build web --release
+          if ($LASTEXITCODE -ne 0) { throw 'Flutter build failed' }
+      - name: Deploy isolated demo
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $target = 'C:\MSUO\SmartMonitor'
+          if (Get-NetTCPConnection -LocalPort 3000 -State Listen -ErrorAction SilentlyContinue) { throw 'Port 3000 occupied; no existing process will be stopped' }
+          New-Item -ItemType Directory -Force "$target\www" | Out-Null
+          Copy-Item .\smartmonitor\build\web\* "$target\www" -Recurse -Force
+          Copy-Item .\smartmonitor\assets $target -Recurse -Force
+          Copy-Item .\smartmonitor\mock_backend.py $target -Force
+          $python = (Get-Command python.exe).Source
+          $tracking = $env:RUNNER_TRACKING_ID
+          try {
+            $env:RUNNER_TRACKING_ID = ''
+            $proc = Start-Process -FilePath $python -ArgumentList "$target\mock_backend.py" -WorkingDirectory $target -WindowStyle Hidden -PassThru -RedirectStandardOutput "$target\stdout.log" -RedirectStandardError "$target\stderr.log"
+          } finally { $env:RUNNER_TRACKING_ID = $tracking }
+          Start-Sleep -Seconds 5
+          $page = Invoke-WebRequest 'http://127.0.0.1:3000/' -UseBasicParsing -TimeoutSec 10
+          if ($page.StatusCode -ne 200) { throw 'GUI health check failed' }
+          $schema = Get-Content "$target\assets\LiveJSON.json" -Raw | ConvertFrom-Json
+          $meta = Get-Content "$target\assets\Metadata.json" -Raw | ConvertFrom-Json
+          $trigger = $schema.children[0].children[0].children | Where-Object { $_.id -eq 'RefreshDashboard' }
+          $body = @{data=$trigger;metadata=($meta.RefreshDashboard | ConvertFrom-Json)} | ConvertTo-Json -Depth 20
+          $result = Invoke-RestMethod 'http://127.0.0.1:3000/api' -Method Post -ContentType 'application/json' -Headers @{page='Dashboard'} -Body $body
+          if ($result.data.id -ne 'Dashboard') { throw 'DUP response check failed' }
+          Write-Host 'SmartMonitor GUI and mock API responding on port 3000'
