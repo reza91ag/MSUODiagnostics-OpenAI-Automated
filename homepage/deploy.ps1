@@ -10,7 +10,7 @@ $python = (& py -3 -c "import sys; print(sys.executable)").Trim()
 if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath $python)) {
     throw 'Python 3 is required on the Windows runner.'
 }
-$files = @('serve.py', 'index.html', 'methodology.html', 'getting-started.html', 'figure-1.webp', 'figure-2.webp', 'figure-3.webp', 'favicon.png.b64')
+$files = @('serve.py', 'index.html', 'methodology.html', 'figure-1.webp', 'figure-2.webp', 'figure-3.webp', 'favicon.png.b64')
 foreach ($file in $files) {
     if (-not (Test-Path -LiteralPath (Join-Path $PSScriptRoot $file) -PathType Leaf)) {
         throw "Missing homepage source: $file"
@@ -45,8 +45,6 @@ try {
         Start-ScheduledTask -TaskName $taskName
         $expected = (Get-FileHash -LiteralPath (Join-Path $PSScriptRoot 'index.html') -Algorithm SHA256).Hash
         $methodologyExpected = (Get-FileHash -LiteralPath (Join-Path $PSScriptRoot 'methodology.html') -Algorithm SHA256).Hash
-        $gettingStartedExpected = (Get-FileHash -LiteralPath (Join-Path $PSScriptRoot 'getting-started.html') -Algorithm SHA256).Hash
-        $gettingStartedDownload = Join-Path $backup 'getting-started-health.html'
         $download = Join-Path $backup 'health.html'
         $methodologyDownload = Join-Path $backup 'methodology-health.html'
         $faviconDownload = Join-Path $backup 'favicon-health.png'
@@ -59,8 +57,8 @@ try {
                 Invoke-WebRequest -Uri "http://127.0.0.1:$Port/" -UseBasicParsing -TimeoutSec 3 -OutFile $download
                 Invoke-WebRequest -Uri "http://127.0.0.1:$Port/methodology/" -UseBasicParsing -TimeoutSec 3 -OutFile $methodologyDownload
                 Invoke-WebRequest -Uri "http://127.0.0.1:$Port/favicon.png" -UseBasicParsing -TimeoutSec 3 -OutFile $faviconDownload
-                Invoke-WebRequest -Uri "http://127.0.0.1:$Port/getting-started/" -UseBasicParsing -TimeoutSec 3 -OutFile $gettingStartedDownload
-                $gettingStartedOK = (Get-FileHash -LiteralPath $gettingStartedDownload -Algorithm SHA256).Hash -eq $gettingStartedExpected
+                $gettingStartedRedirect = & curl.exe -sS --max-time 3 -o NUL -w "%{http_code}|%{redirect_url}" "http://127.0.0.1:$Port/getting-started/"
+                $gettingStartedOK = $gettingStartedRedirect -eq "301|https://sdk.msuo-runtime.io/getting-started"
                 $homepageOK = (Get-FileHash -LiteralPath $download -Algorithm SHA256).Hash -eq $expected
                 $methodologyOK = (Get-FileHash -LiteralPath $methodologyDownload -Algorithm SHA256).Hash -eq $methodologyExpected
                 $faviconOK = (Get-FileHash -LiteralPath $faviconDownload -Algorithm SHA256).Hash -eq $faviconExpectedHash

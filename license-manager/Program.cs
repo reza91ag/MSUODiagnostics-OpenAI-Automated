@@ -77,6 +77,7 @@ app.UseDefaultFiles();
 app.UseStaticFiles();
 app.UseRateLimiter();
 
+app.MapGet("/getting-started", () => Results.File(Path.Combine(app.Environment.WebRootPath, "getting-started.html"), "text/html; charset=utf-8"));
 app.MapGet("/health", () => Results.Ok(new { status = "running" }));
 // Stable public PNG endpoint for email clients that do not support CID inline attachments.
 app.MapGet("/msuo-email-logo.png", () => Results.File(
