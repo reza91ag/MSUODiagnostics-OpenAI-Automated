@@ -1,0 +1,28 @@
+name: Diagnose License Analytics Live
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/diagnose-license-analytics-live.yml'
+permissions:
+  contents: read
+jobs:
+  diagnose:
+    runs-on: self-hosted
+    timeout-minutes: 3
+    steps:
+      - name: Compare local and public analytics responses
+        shell: powershell
+        run: |
+          foreach ($base in @('http://127.0.0.1:9000','https://analytics.msuo-runtime.io')) {
+            Write-Host "Endpoint: $base"
+            try {
+              $h = Invoke-WebRequest "$base/health" -UseBasicParsing -TimeoutSec 10
+              Write-Host "Health HTTP: $($h.StatusCode)"
+            } catch { Write-Host "Health failed: $($_.Exception.Message)" }
+            try {
+              $d = Invoke-RestMethod "$base/api/activity" -TimeoutSec 15
+              [pscustomobject]@{total=$d.total;activated=$d.activated;active24h=$d.active24h;heartbeats=$d.heartbeats;updatedUtc=$d.updatedUtc;rowCount=@($d.rows).Count} | ConvertTo-Json -Compress | Write-Host
+            } catch { Write-Host "Activity failed: $($_.Exception.Message)" }
+          }
