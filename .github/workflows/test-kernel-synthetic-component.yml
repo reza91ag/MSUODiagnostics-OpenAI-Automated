@@ -1,0 +1,24 @@
+name: Test Kernel Synthetic Component
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/test-kernel-synthetic-component.yml'
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: self-hosted
+    timeout-minutes: 2
+    steps:
+      - name: Send original synthetic component
+        shell: powershell
+        run: |
+          $payload = '{"Metadata":{"id":"TestComponent","actions":["Test"]},"Data":{"id":"TestComponent","type":"Test","value":{"Message":"Synthetic MSUO request"},"children":[]}}'
+          $file = Join-Path $env:RUNNER_TEMP 'kernel-synthetic-component.json'
+          [IO.File]::WriteAllText($file,$payload,(New-Object System.Text.UTF8Encoding($false)))
+          try {
+            curl.exe --show-error --connect-timeout 10 --max-time 30 -i -w '\nHTTP %{http_code} duration %{time_total}s\n' -H 'Content-Type: application/json' -H 'Page: Synthisizer' --data-binary "@$file" 'https://kernel.msuo-runtime.io/Ingress'
+            Write-Host "Curl exit code: $LASTEXITCODE"
+          } finally { Remove-Item $file -ErrorAction SilentlyContinue }
