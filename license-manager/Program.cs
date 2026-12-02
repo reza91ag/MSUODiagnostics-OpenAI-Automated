@@ -93,15 +93,22 @@ app.MapGet("/api/eula", (EulaAgreement eula, HttpContext ctx) => {
 app.MapPost("/heart-beat", async (HeartbeatInput input, FirestoreDb db, CancellationToken ct) => {
     if (!HeartbeatCredential.TryResolve(input, out var edition, out var id, out var fingerprint))
         return Results.Unauthorized();
-    var doc = db.Collection(edition).Document(id);
-    // Compare against the original issued credential before updating; unknown licenses never create records.
+    // Edition is a routing hint only. The issued credential must match exactly.
+    var editions = new[] { "DeveloperPreview", "CommunityEdition" }
+        .OrderByDescending(candidate => candidate == edition).ToArray();
     var accepted = await db.RunTransactionAsync(async tx => {
-        var record = await tx.GetSnapshotAsync(doc, ct);
-        if (!record.Exists || !record.TryGetValue<string>("licenseKey", out var issued) ||
-            string.IsNullOrEmpty(issued) ||
-            !CryptographicOperations.FixedTimeEquals(SHA256.HashData(Encoding.UTF8.GetBytes(issued)), fingerprint))
-            return false;
-        tx.Update(doc, new Dictionary<string, object> {
+        var matches = new List<DocumentReference>();
+        foreach (var candidate in editions) {
+            var doc = db.Collection(candidate).Document(id);
+            var record = await tx.GetSnapshotAsync(doc, ct);
+            if (record.Exists && record.TryGetValue<string>("licenseKey", out var issued) &&
+                !string.IsNullOrEmpty(issued) &&
+                CryptographicOperations.FixedTimeEquals(SHA256.HashData(Encoding.UTF8.GetBytes(issued)), fingerprint))
+                matches.Add(doc);
+        }
+        // Never create a record or increment more than one matching credential.
+        if (matches.Count == 0) return false;
+        tx.Update(matches[0], new Dictionary<string, object> {
             ["usageCount"] = FieldValue.Increment(1L),
             ["lastUsedUtc"] = FieldValue.ServerTimestamp
         });
@@ -223,8 +230,7 @@ public static class HeartbeatCredential {
                 if (input.LicenseFingerprint is not { Length: 64 }) return false;
                 fingerprint = Convert.FromHexString(input.LicenseFingerprint);
             }
-            return (edition == "DeveloperPreview" || edition == "CommunityEdition")
-                && id.Length == 64 && id.All(c => (c >= '0' && c <= '9') || (c >= 'a' && c <= 'f'))
+            return id.Length == 64 && id.All(c => (c >= '0' && c <= '9') || (c >= 'a' && c <= 'f'))
                 && fingerprint.Length == 32;
         } catch (Exception ex) when (ex is FormatException or JsonException or InvalidOperationException or KeyNotFoundException or ArgumentException) {
             return false;
