@@ -1,0 +1,32 @@
+name: Diagnose Heartbeat Arrival
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/diagnose-heartbeat-arrival.yml'
+permissions:
+  contents: read
+jobs:
+  diagnose:
+    runs-on: self-hosted
+    timeout-minutes: 3
+    steps:
+      - name: Inspect heartbeat request status and DNS
+        shell: powershell
+        run: |
+          $log = 'C:\MSUO\LicenseManager\startup.log'
+          if (Test-Path $log) {
+            $lines = @(Get-Content $log | Where-Object { $_ -match 'Request (starting|finished).*POST .*?/heart-beat' })
+            Write-Host "Heartbeat request log lines: $($lines.Count)"
+            foreach ($line in ($lines | Select-Object -Last 60)) {
+              if ($line -match 'Request (starting|finished) HTTP/[^ ]+ POST https?://[^/ ]+/heart-beat(?: - ([0-9]{3}) )?') {
+                Write-Host $Matches[0]
+              }
+            }
+          } else { Write-Host 'No startup log found' }
+          foreach ($base in @('https://sdk.msuo-runtime.io','https://license.msuo-runtime.io','http://127.0.0.1:5107')) {
+            Write-Host "Health: $base"
+            curl.exe -sS --connect-timeout 5 --max-time 10 -o NUL -w 'HTTP %{http_code}' "$base/health"
+            Write-Host " Curl exit: $LASTEXITCODE"
+          }
