@@ -8,7 +8,7 @@
 dotnet new msuo-app -n MyApplication
 cd MyApplication
 dotnet restore
-code .</code></pre><p>Install the kernel package:</p><pre><code>dotnet add package MSUO.Kernel</code></pre><p>The project template is recommended because it also supplies the MSUO™ build integration and VS Code tasks.</p><h3>Initial prerequisite setup</h3><p>In VS Code, press <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>P</kbd>, select <strong>Tasks: Run Task</strong>, then <strong>MSUO™: Install or Repair Prerequisites</strong>. The installer provisions or reuses Node.js 22+, Java 21+, Firebase CLI and the emulator prerequisites. Normal builds do not run the installer. Restart VS Code after setup if the PATH has changed.</p><p>Configure your license and Firebase credentials in the project root <code>config.json</code> before launching.</p></section>
+code .</code></pre><p>The template creates your application project with the <code>MSUO.Kernel</code> package reference, build integration, and VS Code tasks already configured. <code>dotnet restore</code> downloads the kernel and its dependencies.</p><h3>Initial prerequisite setup</h3><p>In VS Code, press <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>P</kbd>, select <strong>Tasks: Run Task</strong>, then <strong>MSUO™: Install or Repair Prerequisites</strong>. The installer provisions or reuses Node.js 22+, Java 21+, Firebase CLI and the emulator prerequisites. Normal builds do not run the installer. Restart VS Code after setup if the PATH has changed.</p><p>Configure your license and Firebase credentials in the project root <code>config.json</code> before launching.</p></section>
 <section id="project"><h2>2. Understand the project</h2><pre><code>MyApplication/
   .vscode/
     launch.json
