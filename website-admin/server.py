@@ -85,7 +85,8 @@ def apply_spans(source,changes,scales=None):
 
 def render_reference(gh,head,source,changes,page_no):
  """Use Chromium's real layout engine; preserve the other PDF pages verbatim."""
- import fitz
+ from io import BytesIO
+ from pypdf import PdfReader, PdfWriter
  from playwright.sync_api import sync_playwright
  css=gh.file(DOCS,'web-assets/reference.css',head).decode()
  def embed(m):
@@ -132,17 +133,26 @@ def render_reference(gh,head,source,changes,page_no):
   rendered=page.pdf(format='Letter',print_background=True,prefer_css_page_size=True,margin={'top':'0','right':'0','bottom':'0','left':'0'})
   browser.close()
  old_pdf=gh.file(DOCS,'MSUO-Developer-API.pdf',head)
- with fitz.open(stream=old_pdf,filetype='pdf') as old,fitz.open(stream=rendered,filetype='pdf') as new:
-  if len(new)!=1 or not 1<=page_no<=len(old):raise ApiError(400,'Edited page did not render as a single PDF sheet. Nothing was published.')
-  original_size=old[page_no-1].rect
-  if abs(new[0].rect.width-original_size.width)>1 or abs(new[0].rect.height-original_size.height)>1:raise ApiError(400,'PDF page dimensions changed. Nothing was published.')
-  normalized=lambda value:re.sub(r'\s+','',value)
-  rendered_text=normalized(new[0].get_text())
-  for i,t in changes.items():
-   if t.strip() and normalized(t) not in rendered_text:raise ApiError(400,f'PDF text verification failed for line {i+1}. Nothing was published.')
-  old.insert_pdf(new,start_at=page_no-1)
-  old.delete_page(page_no)
-  return final.encode(),old.tobytes(garbage=4,deflate=True)
+ old=PdfReader(BytesIO(old_pdf));new=PdfReader(BytesIO(rendered))
+ if len(new.pages)!=1 or not 1<=page_no<=len(old.pages):raise ApiError(400,'Edited page did not render as a single PDF sheet. Nothing was published.')
+ original_size=old.pages[page_no-1].mediabox
+ new_size=new.pages[0].mediabox
+ if abs(float(new_size.width)-float(original_size.width))>1 or abs(float(new_size.height)-float(original_size.height))>1:raise ApiError(400,'PDF page dimensions changed. Nothing was published.')
+ normalized=lambda value:re.sub(r'\s+','',value)
+ rendered_text=normalized(new.pages[0].extract_text())
+ for i,t in changes.items():
+  if t.strip() and normalized(t) not in rendered_text:raise ApiError(400,f'PDF text verification failed for line {i+1}. Nothing was published.')
+ writer=PdfWriter(clone_from=old)
+ # Retain the original page-tree entry and replace only its visual contents/resources.
+ target=writer.pages[page_no-1];replacement=writer.add_page(new.pages[0])
+ from pypdf.generic import NameObject
+ for name in ('/Contents','/Resources','/MediaBox','/CropBox','/Rotate','/Annots','/StructParents','/Group'):
+  k=NameObject(name)
+  if k in target:del target[k]
+  if k in replacement:target[k]=replacement.raw_get(k)
+ del writer.pages[-1]
+ buf=BytesIO();writer.write(buf)
+ return final.encode(),buf.getvalue()
 
 class Handler(http.server.BaseHTTPRequestHandler):
  def log_message(self,fmt,*args):pass

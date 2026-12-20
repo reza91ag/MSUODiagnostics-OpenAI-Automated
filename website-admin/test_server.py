@@ -1,6 +1,8 @@
 import unittest, json, threading, urllib.request, urllib.error
 from server import Handler, spans, apply_spans, http, render_reference
-import fitz
+from pypdf import PdfReader, PdfWriter
+from io import BytesIO
+from pypdf.generic import NameObject, DecodedStreamObject
 
 class UnitTests(unittest.TestCase):
  def test_span_replacement_preserves_markup(self):
@@ -30,15 +32,17 @@ class RenderingTest(unittest.TestCase):
     if path.endswith('.css'):
      return b'.paper,.sheet{position:relative;width:612px;height:792px}.pdf-line{position:absolute;margin:0;padding:0}.pdf-line span{position:absolute;display:block;white-space:pre;line-height:1;transform-origin:left center}'
     if path.endswith('.pdf'):
-     with fitz.open() as pdf:
-      pdf.new_page(width=612,height=792).insert_text((50,50),'Original')
-      pdf.new_page(width=612,height=792).insert_text((50,50),'Must stay unchanged')
-      return pdf.tobytes()
+     writer=PdfWriter()
+     writer.add_blank_page(width=612,height=792)
+     p=writer.add_blank_page(width=612,height=792)
+     stream=DecodedStreamObject();stream.set_data(b'0 0 m 100 100 l S')
+     p[NameObject('/Contents')]=writer._add_object(stream)
+     buf=BytesIO();writer.write(buf);return buf.getvalue()
     raise Exception(path)
   source='<article class="paper"><div class="sheet"><p class="pdf-line" style="left:50px;top:50px"><span style="left:0px;top:0px;font-size:12px;transform:scaleX(1)">Original text</span></p></div></article>'
   updated,pdf=render_reference(FakeGit(),'head',source,{0:'Updated'},1)
   self.assertIn(b'Updated',updated)
-  with fitz.open(stream=pdf,filetype='pdf') as d:
-   self.assertEqual(len(d),2);self.assertIn('Updated',d[0].get_text());self.assertIn('Must stay unchanged',d[1].get_text())
+  d=PdfReader(BytesIO(pdf))
+  self.assertEqual(len(d.pages),2);self.assertIn('Updated',d.pages[0].extract_text());self.assertEqual(d.pages[1].get_contents().get_data(),b'0 0 m 100 100 l S')
 
 if __name__=='__main__':unittest.main()
