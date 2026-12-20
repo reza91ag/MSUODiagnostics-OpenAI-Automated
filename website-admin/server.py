@@ -3,6 +3,7 @@ import argparse, base64, html, http.server, json, os, re, secrets, threading, ti
 from pathlib import Path
 from http.cookies import SimpleCookie
 from collections import deque
+from concurrent.futures import ThreadPoolExecutor
 
 ROOT=Path(__file__).parent
 OWNER='reza91ag'
@@ -73,6 +74,24 @@ def locate(gh,key):
  return DOCS,path,item['title'],PUBLIC+route,n
 
 def spans(source):return [html.unescape(m.group(2)) for m in SPAN.finditer(source)]
+def search_index(gh):
+ """Return only content that the authenticated editor can actually edit, at pinned revisions."""
+ heads={repo:gh.head(repo) for repo in (SITE,DOCS)}
+ jobs=[(key,repo,path,title,None) for key,(repo,path,title,url) in PAGES.items()]
+ for item in gh.manifest(heads[DOCS]):
+  n=item['page'];route=item['url'];path='index.html' if route=='/' else route.strip('/')+'/index.html'
+  if not re.fullmatch(r'(?:reference/[a-z0-9-]+/)?index\.html',path):raise ApiError(500,'Invalid reference path.')
+  jobs.append(('doc:'+str(n),DOCS,path,item['title'],n))
+ def get(job):
+  key,repo,path,title,n=job
+  try:
+   source=gh.file(repo,path,heads[repo]).decode()
+   return {'key':key,'title':title,'page':n,'head':heads[repo],**({'spans':spans(source)} if n else {'source':source})}
+  except (ApiError,UnicodeError):
+   return {'key':key,'title':title,'page':n,'unavailable':True}
+ with ThreadPoolExecutor(max_workers=6) as pool:
+  return {'pages':list(pool.map(get,jobs))}
+
 def apply_spans(source,changes,scales=None):
  matches=list(SPAN.finditer(source));scales=scales or {}; out=[];cursor=0
  for i,m in enumerate(matches):
@@ -200,6 +219,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
     _,s=self.session();gh=GitHub(s['token'])
     if p=='/api/catalog':
      manifest=gh.manifest(gh.head(DOCS));return self.reply(200,{'site':[{'key':k,'title':v[2],'url':v[3]} for k,v in PAGES.items()],'reference':[{'key':'doc:'+str(x['page']),'title':x['title'],'url':PUBLIC+x['url'],'page':x['page']} for x in manifest]})
+    if p=='/api/search-index':return self.reply(200,search_index(gh))
     if p=='/api/page':
      key=urllib.parse.parse_qs(u.query).get('key',[''])[0];repo,path,title,url,n=locate(gh,key);head=gh.head(repo);source=gh.file(repo,path,head).decode()
      return self.reply(200,{'key':key,'title':title,'url':url,'head':head,'source':source,'spans':spans(source) if n else None,'page':n})
@@ -263,3 +283,4 @@ class Handler(http.server.BaseHTTPRequestHandler):
 if __name__=='__main__':
  parser=argparse.ArgumentParser();parser.add_argument('--port',type=int,default=8767);args=parser.parse_args()
  with http.server.ThreadingHTTPServer(('127.0.0.1',args.port),Handler) as server:server.serve_forever()
+

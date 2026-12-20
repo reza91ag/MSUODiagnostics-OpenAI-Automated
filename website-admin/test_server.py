@@ -1,5 +1,5 @@
 import unittest, json, threading, urllib.request, urllib.error
-from server import Handler, spans, apply_spans, http, render_reference
+from server import Handler, spans, apply_spans, http, render_reference, search_index, SITE, DOCS, ApiError
 from pypdf import PdfReader, PdfWriter
 from io import BytesIO
 from pypdf.generic import NameObject, DecodedStreamObject
@@ -11,6 +11,23 @@ class UnitTests(unittest.TestCase):
   edited=apply_spans(original,{1:'D < E'},{1:0.9})
   self.assertEqual(spans(edited),['A & B','D < E'])
   self.assertIn('scaleX(0.900000)',edited)
+ def test_search_index_pins_commits_and_preserves_edit_indices(self):
+  class FakeGit:
+   def head(self,repo):return 'site-head' if repo==SITE else 'docs-head'
+   def manifest(self,head):
+    assert head=='docs-head'
+    return [{'page':1,'url':'/','title':'Cover'},{'page':2,'url':'/reference/02-content/','title':'Content'}]
+   def file(self,repo,path,head):
+    assert head==('site-head' if repo==SITE else 'docs-head')
+    if repo==SITE:return b'<html><body>Website text</body></html>'
+    if path=='index.html':return b'<span style="left:1px">A &amp; B</span><span style="left:2px">LogicNode</span>'
+    raise ApiError(502,'Temporary failure')
+  rows=search_index(FakeGit())['pages']
+  self.assertEqual(len(rows),5)
+  self.assertEqual(rows[0]['source'],'<html><body>Website text</body></html>')
+  self.assertEqual(rows[3]['spans'],['A & B','LogicNode'])
+  self.assertEqual(rows[3]['key'],'doc:1')
+  self.assertTrue(rows[4]['unavailable'])
  def test_unauthenticated_routes(self):
   with http.server.ThreadingHTTPServer(('127.0.0.1',0),Handler) as server:
    worker=threading.Thread(target=server.serve_forever,daemon=True);worker.start()
@@ -19,6 +36,8 @@ class UnitTests(unittest.TestCase):
     with urllib.request.urlopen(base+'/health') as r:self.assertEqual(json.load(r)['status'],'ok')
     with urllib.request.urlopen(base+'/') as r:self.assertIn(b'MSUO',r.read())
     with self.assertRaises(urllib.error.HTTPError) as err:urllib.request.urlopen(base+'/api/catalog')
+    self.assertEqual(err.exception.code,401)
+    with self.assertRaises(urllib.error.HTTPError) as err:urllib.request.urlopen(base+'/api/search-index')
     self.assertEqual(err.exception.code,401)
     req=urllib.request.Request(base+'/api/publish',data=b'{}',headers={'Content-Type':'application/json','Origin':'https://evil.example'})
     with self.assertRaises(urllib.error.HTTPError) as err:urllib.request.urlopen(req)
@@ -46,3 +65,4 @@ class RenderingTest(unittest.TestCase):
   self.assertEqual(len(d.pages),2);self.assertIn('Updated',d.pages[0].extract_text());self.assertEqual(d.pages[1].get_contents().get_data(),b'0 0 m 100 100 l S')
 
 if __name__=='__main__':unittest.main()
+
