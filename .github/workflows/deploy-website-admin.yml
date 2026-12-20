@@ -1,0 +1,23 @@
+name: Deploy MSUO Website Admin (Windows)
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'website-admin/**'
+      - '.github/workflows/deploy-website-admin.yml'
+permissions:
+  contents: read
+concurrency:
+  group: msuo-website-admin-production
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: [self-hosted, windows]
+    timeout-minutes: 20
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install, test and deploy the Website Admin
+        shell: powershell
+        run: .\website-admin\deploy.ps1
