@@ -79,6 +79,12 @@ app.UseRateLimiter();
 
 app.MapGet("/getting-started", () => Results.File(Path.Combine(app.Environment.WebRootPath, "getting-started.html"), "text/html; charset=utf-8"));
 app.MapGet("/health", () => Results.Ok(new { status = "running" }));
+
+// Temporary Studio feature-licensing response: null enables all features.
+app.MapPost("/studio", (HttpContext ctx) => {
+    ctx.Response.Headers.CacheControl = "no-store";
+    return Results.Text("""{"id":"MSUO-Response","type":"Success","value":null,"children":{}}""", "application/json");
+});
 // Stable public PNG endpoint for email clients that do not support CID inline attachments.
 app.MapGet("/msuo-email-logo.png", () => Results.File(
     Convert.FromBase64String(EmailLogo.PngBase64), "image/png"));
