@@ -1,7 +1,7 @@
 """News feed and explicitly opted-in email delivery for the public MSUO website."""
 from contextlib import contextmanager
 from datetime import datetime, timezone
-from email.utils import format_datetime, parseaddr
+from email.utils import format_datetime
 from html import escape
 from html.parser import HTMLParser
 from pathlib import Path
@@ -114,17 +114,16 @@ class ResendMailer:
     def __init__(self, path):
         cfg = json.loads(Path(path).read_text(encoding="utf-8-sig"))
         self.token = cfg.get("Mail-Service", {}).get("Token", "").strip()
-        address = parseaddr(cfg.get("From", ""))[1]
-        if not self.token or not valid_email(address):
-            raise ValueError("Newsletter sender is not configured.")
-        self.sender = "MSUO News <" + address + ">"
+        if not self.token:
+            raise ValueError("Newsletter mail token is not configured.")
+        self.sender = "MSUO Newsletter <newsletter@msuo-runtime.io>"
 
     def send(self, job):
         unsubscribe = token_url("unsubscribe", job["unsubscribe_token"])
         headers = {}
         if job["kind"] == "confirm":
             confirm = token_url("confirm", job["token"])
-            subject = "Confirm your MSUO News subscription"
+            subject = "Confirm your MSUO Newsletter subscription"
             body = "Confirm your email subscription to receive MSUO release announcements:\n" + confirm + "\n\nThis link expires in 48 hours. If you did not request this, ignore this email."
             content = '<p>Confirm your email subscription to receive MSUO release announcements.</p><p><a href="' + escape(confirm, quote=True) + '">Confirm Subscription</a></p><p>This link expires in 48 hours. If you did not request this, ignore this email.</p>'
         else:
@@ -133,8 +132,8 @@ class ResendMailer:
             body = subject + "\nReleased " + entry["date"] + "\n\n" + entry.get("description", "") + "\n\n" + entry["url"]
             content = '<h2 style="margin:0 0 15px">' + escape(subject) + '</h2><p>Released ' + escape(entry["date"]) + '</p><p>' + escape(entry.get("description", "")) + '</p><p><a href="' + escape(entry["url"], quote=True) + '">Read More</a></p>'
             headers = {"List-Unsubscribe": "<" + unsubscribe + ">", "List-Unsubscribe-Post": "List-Unsubscribe=One-Click"}
-        body += "\n\nMSUO News · Sky Digital Dreams\nUnsubscribe: " + unsubscribe
-        content = '<div style="font:16px/1.6 system-ui,Arial,sans-serif;max-width:620px;margin:auto;color:#18243a"><h3 style="color:#375d99">MSUO™ News</h3>' + content + '<hr><p style="font-size:13px;color:#65728a">Sky Digital Dreams · <a href="' + escape(unsubscribe, quote=True) + '">Unsubscribe</a></p></div>'
+        body += "\n\nMSUO Newsletter · Sky Digital Dreams\nUnsubscribe: " + unsubscribe
+        content = '<div style="font:16px/1.6 system-ui,Arial,sans-serif;max-width:620px;margin:auto;color:#18243a"><h3 style="color:#375d99">MSUO™ Newsletter</h3>' + content + '<hr><p style="font-size:13px;color:#65728a">Sky Digital Dreams · <a href="' + escape(unsubscribe, quote=True) + '">Unsubscribe</a></p></div>'
         payload = {"from": self.sender, "to": [job["email"]], "subject": subject,
                    "text": body, "html": content, "reply_to": "support@msuo-runtime.io"}
         if headers:
@@ -286,4 +285,4 @@ def newsletter_page(title, message, action=None, token=None):
     form = ""
     if action and token and re.fullmatch(r"[A-Za-z0-9_-]{43}", token):
         form = '<form method="post" action="/newsletter/' + action + '"><input type="hidden" name="token" value="' + escape(token, quote=True) + '"><button type="submit">' + ("Confirm Subscription" if action == "confirm" else "Unsubscribe") + '</button></form>'
-    return ('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>' + escape(title) + ' | MSUO News</title><style>body{background:#0c0f14;color:#f0f4fa;font:1rem/1.65 system-ui,sans-serif;margin:0}main{max-width:620px;margin:12vh auto 0;padding:2rem}h1{font-size:clamp(1.5rem,5vw,2.4rem);line-height:1.15}p{color:#abb7c8}a{color:#a0bfff}button{background:#a0bfff;color:#091526;border:0;border-radius:7px;padding:.7rem 1rem;font:inherit;font-weight:700;cursor:pointer}form{margin:1.5rem 0}</style></head><body><main><p>MSUO™ News</p><h1>' + escape(title) + '</h1><p>' + escape(message) + '</p>' + form + '<p><a href="/#news">Back to News &amp; Roadmap</a></p></main></body></html>').encode("utf-8")
+    return ('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>' + escape(title) + ' | MSUO Newsletter</title><style>body{background:#0c0f14;color:#f0f4fa;font:1rem/1.65 system-ui,sans-serif;margin:0}main{max-width:620px;margin:12vh auto 0;padding:2rem}h1{font-size:clamp(1.5rem,5vw,2.4rem);line-height:1.15}p{color:#abb7c8}a{color:#a0bfff}button{background:#a0bfff;color:#091526;border:0;border-radius:7px;padding:.7rem 1rem;font:inherit;font-weight:700;cursor:pointer}form{margin:1.5rem 0}</style></head><body><main><p>MSUO™ Newsletter</p><h1>' + escape(title) + '</h1><p>' + escape(message) + '</p>' + form + '<p><a href="/#news">Back to News &amp; Roadmap</a></p></main></body></html>').encode("utf-8")

@@ -1,4 +1,5 @@
 import os
+import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -90,6 +91,10 @@ class NewsletterTests(unittest.TestCase):
         with patch("newsletter.urlopen",return_value=Response()) as urlopen:
             mailer.send(self.mailer.sent[0])
             req=urlopen.call_args.args[0]
+            payload = json.loads(req.data)
+            self.assertEqual("MSUO Newsletter <newsletter@msuo-runtime.io>", payload["from"])
+            self.assertEqual("support@msuo-runtime.io", payload["reply_to"])
+            self.assertEqual("MSUO <license@msuo-runtime.io>", json.loads(conf.read_text())["From"])
             self.assertIn(b"Confirm Subscription",req.data)
             self.assertIn(b"unsubscribe",req.data)
             self.assertEqual(req.full_url,"https://api.resend.com/emails")

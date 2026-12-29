@@ -119,7 +119,7 @@ def main():
                         self.send_newsletter_page("Link expired or already used", "If you have not confirmed, request a new subscription.", 400)
                 else:
                     newsletter.unsubscribe(token)
-                    self.send_newsletter_page("Unsubscribed", "You will no longer receive MSUO news at this subscription address.")
+                    self.send_newsletter_page("Unsubscribed", "You will no longer receive the MSUO Newsletter at this subscription address.")
             except (ValueError, UnicodeError):
                 self.send_newsletter_page("Invalid request", "Please use the subscription form.", 400)
             except Exception:
@@ -134,7 +134,7 @@ def main():
                 except ValueError:
                     token = ""
                 action = path.rsplit("/", 1)[1]
-                title = "Confirm your subscription" if action == "confirm" else "Unsubscribe from MSUO News"
+                title = "Confirm your subscription" if action == "confirm" else "Unsubscribe from the MSUO Newsletter"
                 self.send_newsletter_page(title, "Select the button below to continue.", action=action, token=token, send_body=send_body)
                 return
             if path in ("/getting-started", "/getting-started/"):
