@@ -130,6 +130,10 @@ code{font-family:var(--mono);color:var(--blue);overflow-wrap:anywhere}
 .news-status.upcoming{border-color:#6a5734;background:#33291c;color:#f1d59d}
 .news-slide h3{font-size:clamp(1.15rem,2.25vw,1.65rem);letter-spacing:-.03em}
 .news-slide p{max-width:70ch;color:var(--muted);margin-top:.45rem}
+.news-domain{display:inline-flex;flex-direction:column;align-items:center;gap:.32rem;margin-top:.85rem;color:var(--blue)}
+.news-domain-icon{display:grid;place-items:center;width:56px;height:56px;border:1px solid #354563;background:#111b2c;border-radius:7px}
+.news-domain-icon svg{width:30px;height:30px;stroke:var(--blue);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.news-domain-label{color:var(--blue);font-size:.78rem;font-weight:650;line-height:1.35;text-align:center}
 .news-slide .button{margin:0;white-space:nowrap;min-height:2.7rem}
 .news-dots{display:flex;align-items:center;justify-content:center;gap:.3rem;margin-top:.7rem}
 .news-dot{display:grid;place-items:center;width:30px;height:28px;padding:0;background:none;border:0;border-radius:6px;cursor:pointer;color:var(--muted)}
@@ -197,6 +201,13 @@ code{font-family:var(--mono);color:var(--blue);overflow-wrap:anywhere}
       <div class="news-meta"><span class="news-status upcoming">Upcoming</span></div>
       <h3 id="news-kernel-abi">MSUO™ Kernel C ABI — Python &amp; C++ Support</h3>
       <p>Planned native bindings will bring Python and C++ support to the MSUO kernel, extending its reach beyond .NET.</p>
+      <div class="news-domain"><span class="news-domain-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5a4 4 0 0 0-7 3 4 4 0 0 0-1 7 4 4 0 0 0 8 3V5Zm0 0a4 4 0 0 1 7 3 4 4 0 0 1 1 7 4 4 0 0 1-8 3M5 8l3 2M4 15l4-2M19 8l-3 2M20 15l-4-2"/></svg></span><span class="news-domain-label">Edge AI</span></div>
+    </div></article>
+    <article class="news-slide" aria-labelledby="news-embedded-renderer"><div>
+      <div class="news-meta"><span class="news-status upcoming">Upcoming</span></div>
+      <h3 id="news-embedded-renderer">MSUO™ Client — Pluggable GUI Renderer for Embedded Systems</h3>
+      <p>An optional, pluggable GUI renderer will translate the Global Schema into an embedded user interface. The MSUO Client C ABI will continue to support custom renderers.</p>
+      <div class="news-domain"><span class="news-domain-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2"/><rect x="9" y="9" width="6" height="6" rx="1"/><path d="M9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3"/></svg></span><span class="news-domain-label">Embedded Systems</span></div>
     </div></article>
   </div>
   <div class="news-dots" hidden>
@@ -205,6 +216,7 @@ code{font-family:var(--mono);color:var(--blue);overflow-wrap:anywhere}
     <button class="news-dot" type="button" data-news-index="2" aria-label="MSUO Software Development Kit"></button>
     <button class="news-dot" type="button" data-news-index="3" aria-label="MSUO Community Edition"></button>
     <button class="news-dot" type="button" data-news-index="4" aria-label="MSUO Kernel C ABI"></button>
+    <button class="news-dot" type="button" data-news-index="5" aria-label="MSUO Client Embedded GUI Renderer"></button>
   </div>
   <span class="news-sr" data-news-live aria-live="polite" aria-atomic="true"></span>
 </div>
