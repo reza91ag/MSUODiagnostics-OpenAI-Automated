@@ -119,6 +119,20 @@ code{font-family:var(--mono);color:var(--blue);overflow-wrap:anywhere}
 .news-control:hover{border-color:var(--blue);color:var(--blue);background:#172137}
 .news-control svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
 .news-carousel{min-width:0}
+.news-viewport{position:relative;min-width:0}
+.news-carousel[data-ready] .news-track{touch-action:pan-y pinch-zoom;cursor:grab}
+.news-carousel[data-dragging] .news-track{cursor:grabbing;user-select:none;-webkit-user-select:none}
+.news-carousel[data-dragging] .news-track *{cursor:grabbing}
+.news-edge{position:absolute;z-index:3;top:50%;display:grid;place-items:center;width:34px;height:40px;padding:0;border:1px solid #485c7c;border-radius:8px;background:#111620e8;color:var(--blue);cursor:pointer;opacity:0;transition:opacity .2s ease,background .2s ease;pointer-events:none}
+.news-edge[hidden]{display:none}
+.news-edge-prev{left:0;transform:translate(-50%,-50%)}
+.news-edge-next{right:0;transform:translate(50%,-50%)}
+.news-edge svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.news-viewport:hover .news-edge,.news-viewport:focus-within .news-edge,.news-edge:focus-visible{opacity:.82;pointer-events:auto}
+.news-edge:hover,.news-edge:focus-visible{opacity:1!important;background:#203253}
+.news-carousel[data-dragging] .news-edge{opacity:0;pointer-events:none}
+@media(hover:none){.news-edge{width:30px;height:36px}.news-viewport:hover .news-edge:not(:focus-visible){opacity:0;pointer-events:none}}
+
 .news-track{display:grid;gap:.75rem}
 .news-slide{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:1.25rem;padding:clamp(1rem,3vw,1.8rem);min-width:0;background:linear-gradient(112deg,#152139,var(--panel) 70%);border:1px solid #354563;border-radius:10px}
 .news-carousel[data-ready] .news-track{gap:0;grid-template-columns:minmax(0,1fr);overflow:hidden;border-radius:10px;isolation:isolate}
@@ -198,12 +212,11 @@ code{font-family:var(--mono);color:var(--blue);overflow-wrap:anywhere}
 <div class="news-heading">
   <h2 id="news-title">News &amp; Roadmap</h2>
   <div class="news-controls" hidden>
-    <button class="news-control" type="button" data-news-prev aria-label="Previous announcement"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button>
     <button class="news-control" type="button" data-news-toggle aria-label="Pause news rotation"><svg viewBox="0 0 24 24" aria-hidden="true"><path data-news-icon d="M9 5v14M15 5v14"/></svg></button>
-    <button class="news-control" type="button" data-news-next aria-label="Next announcement"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
   </div>
 </div>
 <div class="news-carousel" role="group" aria-roledescription="carousel" aria-label="MSUO announcements">
+  <div class="news-viewport">
   <div class="news-track">
     <article class="news-slide" aria-labelledby="news-studio"><div>
       <div class="news-meta"><span class="news-status">Released</span><time datetime="2026-12-29">29 December 2026</time></div>
@@ -241,6 +254,9 @@ code{font-family:var(--mono);color:var(--blue);overflow-wrap:anywhere}
     </div>
       <div class="news-domain"><span class="news-domain-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2"/><rect x="9" y="9" width="6" height="6" rx="1"/><path d="M9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3"/></svg></span><span class="news-domain-label">Embedded Systems</span></div>
     </article>
+  </div>
+    <button class="news-edge news-edge-prev" type="button" data-news-prev aria-label="Previous announcement" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button>
+    <button class="news-edge news-edge-next" type="button" data-news-next aria-label="Next announcement" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
   </div>
   <div class="news-dots" hidden>
     <button class="news-dot" type="button" data-news-index="0" aria-label="MSUO AI Studio" aria-current="true"></button>
@@ -373,6 +389,7 @@ document.querySelector('#view-overview').addEventListener('click', () => {
   if (!section) return;
   const carousel = section.querySelector('.news-carousel');
   const slides = [...section.querySelectorAll('.news-slide')];
+  const track = carousel.querySelector('.news-track');
   const dots = [...section.querySelectorAll('.news-dot')];
   const toggle = section.querySelector('[data-news-toggle]');
   const icon = section.querySelector('[data-news-icon]');
@@ -382,13 +399,14 @@ document.querySelector('#view-overview').addEventListener('click', () => {
   const duration = 650;
   let current = 0, paused = reduced.matches, hovering = false, timer;
   let animations = [], revision = 0;
+  let gesture = null, suppressClick = false;
   function stopMotion() {
     revision++;
     animations.forEach(animation => animation.cancel());
     animations = [];
     slides.forEach(slide => slide.classList.remove('is-leaving'));
   }
-  function show(index, announce = false, direction = 1, animate = true) {
+  function show(index, announce = false, direction = 1, animate = true, dragOffset = 0) {
     const next = (index + slides.length) % slides.length;
     if (next === current && carousel.hasAttribute('data-ready')) return;
     const outgoing = slides[current];
@@ -408,9 +426,9 @@ document.querySelector('#view-overview').addEventListener('click', () => {
     });
     if (moving) {
       const generation = revision;
-      const options = {duration, easing: 'cubic-bezier(.22,.72,.2,1)', fill: 'both'};
-      const leave = outgoing.animate([{transform:'translateX(0)'},{transform:`translateX(${-direction * 100}%)`}], options);
-      const enter = incoming.animate([{transform:`translateX(${direction * 100}%)`},{transform:'translateX(0)'}], options);
+      const options = {duration:dragOffset ? 380 : duration, easing: 'cubic-bezier(.22,.72,.2,1)', fill: 'both'};
+      const leave = outgoing.animate([{transform:`translateX(${dragOffset}px)`},{transform:`translateX(${-direction * 100}%)`}], options);
+      const enter = incoming.animate([{transform:`translateX(calc(${direction * 100}% + ${dragOffset}px))`},{transform:'translateX(0)'}], options);
       animations = [leave, enter];
       Promise.all(animations.map(animation => animation.finished)).then(() => {
         if (generation === revision) stopMotion();
@@ -422,7 +440,7 @@ document.querySelector('#view-overview').addEventListener('click', () => {
     clearTimeout(timer);
     const focus = document.activeElement;
     const keyboardFocus = focus && section.contains(focus) && focus.matches(':focus-visible');
-    if (!paused && !hovering && !document.hidden && !keyboardFocus && !document.querySelector('.roadmap-dialog[open]')) {
+    if (!paused && !hovering && !gesture && !document.hidden && !keyboardFocus && !document.querySelector('.roadmap-dialog[open]')) {
       timer = setTimeout(() => { show(current + 1, false, 1); schedule(); }, interval);
     }
   }
@@ -434,6 +452,70 @@ document.querySelector('#view-overview').addEventListener('click', () => {
   function select(index, direction = index >= current ? 1 : -1) {
     show(index, true, direction); schedule();
   }
+  // Horizontal swipes are tracked directly; vertical touch scrolling remains native.
+  const interactive = 'a,button,input,textarea,select,label,[contenteditable="true"]';
+  function resetDrag() {
+    slides.forEach(slide => { slide.style.transform = ''; slide.classList.remove('is-leaving'); });
+    delete carousel.dataset.dragging;
+  }
+  function finishGesture(e, cancelled = false) {
+    if (!gesture || e.pointerId !== gesture.id) return;
+    const g = gesture;
+    gesture = null;
+    if (g.locked) {
+      const elapsed = Math.max(1, performance.now() - g.time);
+      const threshold = Math.min(95, Math.max(45, g.width * .14));
+      const commit = !cancelled && (Math.abs(g.dx) >= threshold || (Math.abs(g.dx) > 30 && Math.abs(g.dx) / elapsed > .45));
+      resetDrag();
+      if (track.hasPointerCapture(e.pointerId)) track.releasePointerCapture(e.pointerId);
+      suppressClick = true;
+      setTimeout(() => { suppressClick = false; }, 0);
+      if (commit) {
+        const direction = g.dx < 0 ? 1 : -1;
+        show(current + direction, true, direction, true, g.dx);
+      } else if (g.dx && !reduced.matches && typeof slides[current].animate === 'function') {
+        const incoming = slides[current];
+        const animation = incoming.animate([{transform:`translateX(${g.dx}px)`},{transform:'translateX(0)'}], {duration:220,easing:'ease-out'});
+        animations.push(animation);
+      }
+    }
+    schedule();
+  }
+  track.addEventListener('pointerdown', e => {
+    if (!e.isPrimary || (e.pointerType === 'mouse' && e.button !== 0) || e.target.closest(interactive)) return;
+    if (gesture) return;
+    gesture = {id:e.pointerId,x:e.clientX,y:e.clientY,dx:0,time:performance.now(),width:track.clientWidth,locked:false,previous:null};
+    schedule();
+  });
+  window.addEventListener('pointermove', e => {
+    const g = gesture;
+    if (!g || e.pointerId !== g.id) return;
+    const dx = e.clientX - g.x, dy = e.clientY - g.y;
+    if (!g.locked) {
+      if (Math.abs(dy) > 12 && Math.abs(dy) > Math.abs(dx)) { gesture = null; schedule(); return; }
+      if (Math.abs(dx) < 10 || Math.abs(dx) < Math.abs(dy) * 1.15) return;
+      g.locked = true;
+      stopMotion();
+      carousel.dataset.dragging = '';
+      track.setPointerCapture(e.pointerId);
+    }
+    if (e.cancelable) e.preventDefault();
+    g.dx = Math.max(-g.width, Math.min(g.width, dx));
+    const direction = g.dx < 0 ? 1 : -1;
+    const neighbor = slides[(current + direction + slides.length) % slides.length];
+    if (g.previous && g.previous !== neighbor) { g.previous.style.transform = ''; g.previous.classList.remove('is-leaving'); }
+    g.previous = neighbor;
+    slides[current].style.transform = `translateX(${g.dx}px)`;
+    neighbor.classList.add('is-leaving');
+    neighbor.style.transform = `translateX(calc(${direction * 100}% + ${g.dx}px))`;
+  }, {passive:false});
+  window.addEventListener('pointerup', e => finishGesture(e));
+  window.addEventListener('pointercancel', e => finishGesture(e, true));
+  track.addEventListener('lostpointercapture', e => finishGesture(e, true));
+  track.addEventListener('dragstart', e => e.preventDefault());
+  track.addEventListener('click', e => {
+    if (suppressClick) { e.preventDefault(); e.stopImmediatePropagation(); }
+  }, true);
   section.querySelector('[data-news-prev]').addEventListener('click', () => select(current - 1, -1));
   section.querySelector('[data-news-next]').addEventListener('click', () => select(current + 1, 1));
   dots.forEach((dot, i) => dot.addEventListener('click', () => select(i)));
@@ -448,7 +530,7 @@ document.querySelector('#view-overview').addEventListener('click', () => {
   section.addEventListener('focusin', schedule);
   section.addEventListener('focusout', () => setTimeout(schedule, 0));
   section.addEventListener('keydown', e => {
-    if (!e.target.closest('.news-controls,.news-dots')) return;
+    if (!e.target.closest('.news-controls,.news-dots,.news-edge')) return;
     if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
       e.preventDefault(); select(current + (e.key === 'ArrowRight' ? 1 : -1));
     }
@@ -459,6 +541,7 @@ document.querySelector('#view-overview').addEventListener('click', () => {
   });
   show(0, false, 1, false); carousel.dataset.ready = ''; updateToggle();
   section.querySelector('.news-controls').hidden = false;
+  carousel.querySelectorAll('.news-edge').forEach(button => { button.hidden = false; });
   section.querySelector('.news-dots').hidden = false;
   schedule();
 })();
