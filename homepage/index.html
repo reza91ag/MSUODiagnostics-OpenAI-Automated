@@ -153,6 +153,33 @@ code{font-family:var(--mono);color:var(--blue);overflow-wrap:anywhere}
 .news-rss{white-space:nowrap;font-size:.88rem;margin-left:.35rem}
 @media(max-width:850px){.news-subscribe{align-items:flex-start;flex-direction:column}.news-signup{width:100%}.news-signup input{flex:1;min-width:140px}.news-rss{margin:0}}
 @media(max-width:420px){.news-signup input{flex:1 1 100%;width:100%}}
+/* Upcoming architecture diagrams */
+.news-architecture-trigger{display:inline-flex;align-items:center;gap:.45rem;margin-top:.85rem;padding:.4rem 0;background:none;border:0;color:var(--blue);font:inherit;font-size:.88rem;font-weight:650;cursor:pointer;text-underline-offset:.25em}
+.news-architecture-trigger:hover{text-decoration:underline;color:white}
+.news-architecture-trigger svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.roadmap-dialog{width:min(760px,calc(100% - 2rem));max-width:95vw;max-height:92dvh;overflow:auto;padding:clamp(1rem,3vw,1.8rem);border:1px solid #485c7c;background:var(--panel);color:var(--ink);border-radius:12px}
+.roadmap-dialog::backdrop{background:#050a12b8;backdrop-filter:blur(3px)}
+.roadmap-dialog-header{display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;margin-bottom:1.2rem}
+.roadmap-dialog-header h2{font-size:clamp(1.25rem,3vw,1.65rem);letter-spacing:-.025em;margin-top:.5rem}
+.roadmap-dialog-header form{margin:0;flex-shrink:0}
+.roadmap-dialog-close{display:grid;place-items:center;width:36px;height:36px;background:var(--bg);color:var(--blue);border:1px solid #485c7c;border-radius:6px;cursor:pointer;font:1.4rem/1 system-ui}
+.roadmap-dialog-close:hover{background:#1c2b43}
+.roadmap-diagram{max-width:620px;margin-inline:auto;display:flex;flex-direction:column;align-items:center;gap:0;text-align:center}
+.roadmap-block{width:100%;border:1px solid #354563;background:var(--bg);padding:.8rem .7rem;border-radius:8px;line-height:1.4;min-width:0;overflow-wrap:anywhere}
+.roadmap-block strong{display:block;color:var(--ink);font-weight:700}
+.roadmap-block small{display:block;font-size:.8rem;color:var(--muted);margin-top:.25rem}
+.roadmap-block.external{width:min(100%,390px)}
+.roadmap-block.core{border-color:#779fe9;background:#152947}
+.roadmap-block.core strong{color:var(--blue)}
+.roadmap-device{width:100%;border:1px dashed #687c99;border-radius:12px;padding:clamp(.65rem,2.4vw,1.25rem);background:#10151e}
+.roadmap-device-label{font:650 .83rem/1.4 var(--mono);letter-spacing:.03em;color:var(--blue);margin-bottom:.8rem}
+.roadmap-link{display:flex;align-items:center;justify-content:center;gap:.45rem;color:var(--muted);font-size:.77rem;line-height:1.2;min-height:44px}
+.roadmap-link svg{width:22px;height:34px;stroke:var(--blue);fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.roadmap-branches{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem;align-items:stretch}
+.roadmap-branches .roadmap-block{display:flex;flex-direction:column;justify-content:center}
+.roadmap-branch-lines{display:block;width:100%;height:34px;stroke:var(--blue);fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.roadmap-diagram figcaption{font-size:.87rem;margin-top:1rem;line-height:1.5;color:var(--muted)}
+@media(max-width:420px){.roadmap-dialog-header{gap:.65rem}.roadmap-block{padding:.6rem .4rem}.roadmap-block strong{font-size:.85rem}.roadmap-block small{font-size:.74rem}.roadmap-branches{gap:.45rem}.roadmap-dialog{max-height:91dvh}}
 </style>
 </head>
 <body id="top">
@@ -202,6 +229,7 @@ code{font-family:var(--mono);color:var(--blue);overflow-wrap:anywhere}
       <div class="news-meta"><span class="news-status upcoming">Upcoming</span></div>
       <h3 id="news-kernel-abi">MSUO™ Kernel C ABI — Python &amp; C++ Support</h3>
       <p>Planned native bindings will bring Python and C++ support to the MSUO kernel, extending its reach beyond .NET.</p>
+      <button class="news-architecture-trigger" type="button" data-roadmap-dialog="roadmap-edge-dialog" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="6" rx="1"/><rect x="2" y="16" width="7" height="6" rx="1"/><rect x="15" y="16" width="7" height="6" rx="1"/><path d="M12 8v4H5.5v4M12 12h6.5v4"/></svg>View Architecture</button>
     </div>
       <div class="news-domain"><span class="news-domain-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5a4 4 0 0 0-7 3 4 4 0 0 0-1 7 4 4 0 0 0 8 3V5Zm0 0a4 4 0 0 1 7 3 4 4 0 0 1 1 7 4 4 0 0 1-8 3M5 8l3 2M4 15l4-2M19 8l-3 2M20 15l-4-2"/></svg></span><span class="news-domain-label">Edge AI</span></div>
     </article>
@@ -209,6 +237,7 @@ code{font-family:var(--mono);color:var(--blue);overflow-wrap:anywhere}
       <div class="news-meta"><span class="news-status upcoming">Upcoming</span></div>
       <h3 id="news-embedded-renderer">MSUO™ Client — Pluggable GUI Renderer for Embedded Systems</h3>
       <p>An optional, pluggable GUI renderer will translate the Global Schema into an embedded user interface. The MSUO Client C ABI will continue to support custom renderers.</p>
+      <button class="news-architecture-trigger" type="button" data-roadmap-dialog="roadmap-embedded-dialog" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="6" rx="1"/><rect x="2" y="16" width="7" height="6" rx="1"/><rect x="15" y="16" width="7" height="6" rx="1"/><path d="M12 8v4H5.5v4M12 12h6.5v4"/></svg>View Architecture</button>
     </div>
       <div class="news-domain"><span class="news-domain-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2"/><rect x="9" y="9" width="6" height="6" rx="1"/><path d="M9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3"/></svg></span><span class="news-domain-label">Embedded Systems</span></div>
     </article>
@@ -268,6 +297,25 @@ code{font-family:var(--mono);color:var(--blue);overflow-wrap:anywhere}
 <section id="methodology" class="method"><div class="wrap"><div class="section-heading"><h2>MSUO™ Developmental Evolution and Engineering Methodology</h2></div><p>Click the link below to get an insight into our developmental methodology, directly extracted and illustrated from our Git history and telemetry log files.</p><a class="button quiet" href="/methodology/">MSUO™ Scenario-Driven Engineering Methodology</a></div></section>
 </main>
 <footer><div class="wrap foot"><span>© 2026 Sky Digital Dreams, All rights reserved.</span><a href="#top">Back to top</a></div></footer>
+<dialog class="roadmap-dialog" id="roadmap-edge-dialog" aria-labelledby="roadmap-edge-dialog-title"><div class="roadmap-dialog-header"><div><span class="news-status upcoming">Upcoming</span><h2 id="roadmap-edge-dialog-title">Edge AI — Planned Architecture</h2></div><form method="dialog"><button class="roadmap-dialog-close" aria-label="Close architecture diagram" autofocus>×</button></form></div><figure class="roadmap-diagram" aria-label="Planned Jetson architecture. External systems communicate bidirectionally with MSUO. The kernel executes application logic nodes that call existing inference libraries.">
+<div class="roadmap-block external"><strong>External Systems</strong><small>Cloud · IoT Devices · Web Applications</small></div>
+<div class="roadmap-link"><svg viewBox="0 0 22 34" aria-hidden="true"><path d="M11 3v28M6 8l5-5 5 5M6 26l5 5 5-5"/></svg><span>Bidirectional DUP Communication</span></div>
+<div class="roadmap-device"><div class="roadmap-device-label">NVIDIA Jetson · ARM64 Linux</div>
+<div class="roadmap-block core"><strong>MSUO Kernel</strong><small>Ingress · Orchestration · Persistence<br>Deployment &amp; Cloud Connectivity</small></div>
+<div class="roadmap-link"><svg viewBox="0 0 22 34" aria-hidden="true"><path d="M11 3v28M6 8l5-5 5 5M6 26l5 5 5-5"/></svg><span>Logic Discovery &amp; Execution</span></div>
+<div class="roadmap-block"><strong>Application Logic Nodes</strong><small>Image Recognition · Object Detection · LLM Inference</small></div>
+<div class="roadmap-link"><svg viewBox="0 0 22 34" aria-hidden="true"><path d="M11 3v28M6 8l5-5 5 5M6 26l5 5 5-5"/></svg><span>Inference Calls &amp; Results</span></div>
+<div class="roadmap-block"><strong>Existing Inference Libraries</strong><small>TensorRT · PyTorch · ONNX Runtime</small></div>
+</div><figcaption>MSUO provides the application infrastructure around inference. Python and C++ bindings and ARM64 Linux support are planned; existing inference libraries remain responsible for model execution.</figcaption></figure></dialog>
+<dialog class="roadmap-dialog" id="roadmap-embedded-dialog" aria-labelledby="roadmap-embedded-dialog-title"><div class="roadmap-dialog-header"><div><span class="news-status upcoming">Upcoming</span><h2 id="roadmap-embedded-dialog-title">Embedded Systems — Planned Architecture</h2></div><form method="dialog"><button class="roadmap-dialog-close" aria-label="Close architecture diagram" autofocus>×</button></form></div><figure class="roadmap-diagram" aria-label="Planned embedded architecture: a remote MSUO kernel exchanges DUPs with one embedded client. The client maintains a shared backend-relevant Global Schema, observed by the firmware and optional local renderer.">
+<div class="roadmap-block external"><strong>Remote MSUO Kernel</strong><small>Backend Application</small></div>
+<div class="roadmap-link"><svg viewBox="0 0 22 34" aria-hidden="true"><path d="M11 3v28M6 8l5-5 5 5M6 26l5 5 5-5"/></svg><span>Bidirectional DUP Communication</span></div>
+<div class="roadmap-device"><div class="roadmap-device-label">Embedded Device · MCU / Embedded Linux</div>
+<div class="roadmap-block core"><strong>MSUO Embedded Client</strong><small>Ingress · Egress · Resolution · Observers<br>Global Schema / Live Device State</small></div>
+<div class="roadmap-link">Shared State · Bidirectional Binding</div>
+<svg class="roadmap-branch-lines" viewBox="0 0 320 34" preserveAspectRatio="none" aria-hidden="true"><path d="M160 1V12H80V31M160 12H240V31M155 6L160 1L165 6M75 26L80 31L85 26M235 26L240 31L245 26"/></svg>
+<div class="roadmap-branches"><div class="roadmap-block"><strong>Firmware Binding</strong><small>Sensors · Actuators · Native Control Logic</small></div><div class="roadmap-block"><strong>Optional GUI Renderer</strong><small>Local Display · Controls · Visualization</small></div></div>
+</div><figcaption>One client exposes the backend-relevant device state to remote systems and, optionally, renders the same state on a local screen. Hardware-specific and real-time control remain in the firmware.</figcaption></figure></dialog>
 <dialog id="overview-dialog" aria-label="Full-size MSUO™ system overview" style="max-width:95vw;width:1100px;max-height:92dvh;border:1px solid #485c7c;background:#111620;border-radius:10px"><form method="dialog"><button class="button quiet" style="margin:0 0 .75rem">Close diagram</button></form><img id="large-overview" class="overview-dark" alt="Full MSUO™ system overview diagram" style="width:100%;background:#0c0f14"></dialog>
 <script>
 const sdkInstall = document.querySelector('.sdk-install');
@@ -374,7 +422,7 @@ document.querySelector('#view-overview').addEventListener('click', () => {
     clearTimeout(timer);
     const focus = document.activeElement;
     const keyboardFocus = focus && section.contains(focus) && focus.matches(':focus-visible');
-    if (!paused && !hovering && !document.hidden && !keyboardFocus) {
+    if (!paused && !hovering && !document.hidden && !keyboardFocus && !document.querySelector('.roadmap-dialog[open]')) {
       timer = setTimeout(() => { show(current + 1, false, 1); schedule(); }, interval);
     }
   }
@@ -392,6 +440,11 @@ document.querySelector('#view-overview').addEventListener('click', () => {
   toggle.addEventListener('click', () => { paused = !paused; updateToggle(); schedule(); });
   section.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') { hovering = true; schedule(); } });
   section.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') { hovering = false; schedule(); } });
+  section.querySelectorAll('[data-roadmap-dialog]').forEach(button => {
+    const dialog = document.getElementById(button.dataset.roadmapDialog);
+    button.addEventListener('click', () => { dialog.showModal(); schedule(); });
+    dialog.addEventListener('close', schedule);
+  });
   section.addEventListener('focusin', schedule);
   section.addEventListener('focusout', () => setTimeout(schedule, 0));
   section.addEventListener('keydown', e => {
