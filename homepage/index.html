@@ -6,6 +6,7 @@
 <meta name="description" content="MSUO™ (Meta-Schema Universal Orchestration™) is a .NET application orchestration kernel with dynamic logic discovery, schema-agnostic data operations, and differential persistence.">
 <title>MSUO™ (Meta-Schema Universal Orchestration™) | .NET Kernel</title>
 <link rel="canonical" href="https://www.msuo-runtime.io/">
+<link rel="alternate" type="application/rss+xml" title="MSUO News" href="https://www.msuo-runtime.io/news/rss.xml">
 <link rel="icon" type="image/x-icon" href="https://www.msuo-runtime.io/favicon.ico?v=2">
 <link rel="icon" type="image/png" sizes="96x96" href="https://www.msuo-runtime.io/favicon.png?v=2">
 <script type="application/ld+json">
@@ -137,6 +138,16 @@ code{font-family:var(--mono);color:var(--blue);overflow-wrap:anywhere}
 .news-dot:hover::after{background:var(--blue)}
 .news-sr{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 @media(max-width:670px){.news-slide{grid-template-columns:minmax(0,1fr);gap:.9rem}.news-slide .button{justify-self:start;white-space:normal}.news-heading{gap:.5rem}.news-heading h2{font-size:1.45rem}.news-controls{gap:.25rem}.news-control{min-width:36px;height:36px}}
+
+.news-subscribe{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-top:1rem;padding:1rem 1.15rem;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+.news-subscribe h3{font-size:1.04rem;letter-spacing:0}
+.news-subscribe p{font-size:.87rem;color:var(--muted);margin-top:.25rem}
+.news-signup{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+.news-signup input{min-width:0;width:clamp(170px,20vw,245px);min-height:42px;padding:.55rem .7rem;border:1px solid #485c7c;border-radius:6px;background:var(--bg);color:var(--ink);font:inherit;font-size:.95rem}
+.news-signup .button{margin:0;min-height:42px;padding:.5rem .85rem}
+.news-rss{white-space:nowrap;font-size:.88rem;margin-left:.35rem}
+@media(max-width:850px){.news-subscribe{align-items:flex-start;flex-direction:column}.news-signup{width:100%}.news-signup input{flex:1;min-width:140px}.news-rss{margin:0}}
+@media(max-width:420px){.news-signup input{flex:1 1 100%;width:100%}}
 </style>
 </head>
 <body id="top">
@@ -196,6 +207,15 @@ code{font-family:var(--mono);color:var(--blue);overflow-wrap:anywhere}
     <button class="news-dot" type="button" data-news-index="4" aria-label="MSUO Kernel C ABI"></button>
   </div>
   <span class="news-sr" data-news-live aria-live="polite" aria-atomic="true"></span>
+</div>
+<div class="news-subscribe">
+  <div><h3>Subscribe to MSUO News</h3><p>Receive new release announcements by email. Unsubscribe at any time.</p></div>
+  <form class="news-signup" method="post" action="/newsletter/subscribe">
+    <label class="news-sr" for="news-email">Email address</label>
+    <input id="news-email" name="email" type="email" autocomplete="email" placeholder="Email address" maxlength="254" required>
+    <button class="button" type="submit">Subscribe</button>
+    <a class="news-rss" href="/news/rss.xml">RSS Feed</a>
+  </form>
 </div>
 </div></section>
 <section id="architecture"><div class="wrap">
