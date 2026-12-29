@@ -120,9 +120,10 @@ code{font-family:var(--mono);color:var(--blue);overflow-wrap:anywhere}
 .news-carousel{min-width:0}
 .news-track{display:grid;gap:.75rem}
 .news-slide{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:1.25rem;padding:clamp(1rem,3vw,1.8rem);min-width:0;background:linear-gradient(112deg,#152139,var(--panel) 70%);border:1px solid #354563;border-radius:10px}
-.news-carousel[data-ready] .news-track{gap:0;grid-template-columns:minmax(0,1fr)}
+.news-carousel[data-ready] .news-track{gap:0;grid-template-columns:minmax(0,1fr);overflow:hidden;border-radius:10px;isolation:isolate}
 .news-carousel[data-ready] .news-slide{grid-area:1/1}
-.news-carousel[data-ready] .news-slide:not(.is-current){visibility:hidden;pointer-events:none}
+.news-carousel[data-ready] .news-slide:not(.is-current):not(.is-leaving){visibility:hidden;pointer-events:none}
+.news-carousel[data-ready] .news-slide.is-leaving{pointer-events:none}
 .news-meta{display:flex;align-items:center;flex-wrap:wrap;gap:.65rem;color:var(--muted);font:500 .78rem/1.5 var(--mono);margin-bottom:.55rem}
 .news-status{border:1px solid #3b675a;background:#14332b;color:#a6e5c4;border-radius:4px;padding:.18rem .48rem;font-weight:650;text-transform:uppercase;letter-spacing:.035em}
 .news-status.upcoming{border-color:#6a5734;background:#33291c;color:#f1d59d}
@@ -167,7 +168,7 @@ code{font-family:var(--mono);color:var(--blue);overflow-wrap:anywhere}
       <p>The Platform for Human-AI Co-Engineered Distributed Systems. An integrated VS Code environment for Global Schema design, AI-assisted rendering and logic development.</p>
     </div><a class="button" href="https://marketplace.visualstudio.com/items?itemName=sky-digital-dreams.msuo-ai-studio">VS Code Marketplace ↗</a></article>
     <article class="news-slide" aria-labelledby="news-client"><div>
-      <div class="news-meta"><span class="news-status">Released</span></div>
+      <div class="news-meta"><span class="news-status">Released</span><time datetime="2026-12-27">27 December 2026</time></div>
       <h3 id="news-client">MSUO™ Client C ABI</h3>
       <p>Bind the MSUO client to frontend technologies through its language-independent native interface. Source code and build instructions are available on GitHub.</p>
     </div><a class="button" href="https://github.com/reza91ag/MSUO-Frontend-C-ABI">GitHub Repository ↗</a></article>
@@ -294,11 +295,27 @@ document.querySelector('#view-overview').addEventListener('click', () => {
   const icon = section.querySelector('[data-news-icon]');
   const live = section.querySelector('[data-news-live]');
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const interval = 6000;
+  const duration = 650;
   let current = 0, paused = reduced.matches, hovering = false, timer;
-  function show(index, announce = false) {
-    current = (index + slides.length) % slides.length;
+  let animations = [], revision = 0;
+  function stopMotion() {
+    revision++;
+    animations.forEach(animation => animation.cancel());
+    animations = [];
+    slides.forEach(slide => slide.classList.remove('is-leaving'));
+  }
+  function show(index, announce = false, direction = 1, animate = true) {
+    const next = (index + slides.length) % slides.length;
+    if (next === current && carousel.hasAttribute('data-ready')) return;
+    const outgoing = slides[current];
+    stopMotion();
+    const moving = next !== current && animate && !reduced.matches && typeof outgoing.animate === 'function';
+    current = next;
+    const incoming = slides[current];
     slides.forEach((slide, i) => {
       slide.classList.toggle('is-current', i === current);
+      slide.classList.toggle('is-leaving', moving && slide === outgoing);
       slide.setAttribute('aria-hidden', String(i !== current));
       slide.inert = i !== current;
     });
@@ -306,12 +323,24 @@ document.querySelector('#view-overview').addEventListener('click', () => {
       if (i === current) dot.setAttribute('aria-current', 'true');
       else dot.removeAttribute('aria-current');
     });
-    if (announce) live.textContent = slides[current].querySelector('h3').textContent + ' (' + (current + 1) + ' of ' + slides.length + ')';
+    if (moving) {
+      const generation = revision;
+      const options = {duration, easing: 'cubic-bezier(.22,.72,.2,1)', fill: 'both'};
+      const leave = outgoing.animate([{transform:'translateX(0)'},{transform:`translateX(${-direction * 100}%)`}], options);
+      const enter = incoming.animate([{transform:`translateX(${direction * 100}%)`},{transform:'translateX(0)'}], options);
+      animations = [leave, enter];
+      Promise.all(animations.map(animation => animation.finished)).then(() => {
+        if (generation === revision) stopMotion();
+      }).catch(() => { /* An interrupted slide is replaced by the latest selection. */ });
+    }
+    if (announce) live.textContent = incoming.querySelector('h3').textContent + ' (' + (current + 1) + ' of ' + slides.length + ')';
   }
   function schedule() {
     clearTimeout(timer);
-    if (!paused && !hovering && !document.hidden && !section.contains(document.activeElement)) {
-      timer = setTimeout(() => { show(current + 1); schedule(); }, 7500);
+    const focus = document.activeElement;
+    const keyboardFocus = focus && section.contains(focus) && focus.matches(':focus-visible');
+    if (!paused && !hovering && !document.hidden && !keyboardFocus) {
+      timer = setTimeout(() => { show(current + 1, false, 1); schedule(); }, interval);
     }
   }
   function updateToggle() {
@@ -319,15 +348,15 @@ document.querySelector('#view-overview').addEventListener('click', () => {
     toggle.title = paused ? 'Play news rotation' : 'Pause news rotation';
     icon.setAttribute('d', paused ? 'M8 5l11 7-11 7z' : 'M9 5v14M15 5v14');
   }
-  function select(index) {
-    paused = true; updateToggle(); show(index, true); schedule();
+  function select(index, direction = index >= current ? 1 : -1) {
+    show(index, true, direction); schedule();
   }
-  section.querySelector('[data-news-prev]').addEventListener('click', () => select(current - 1));
-  section.querySelector('[data-news-next]').addEventListener('click', () => select(current + 1));
+  section.querySelector('[data-news-prev]').addEventListener('click', () => select(current - 1, -1));
+  section.querySelector('[data-news-next]').addEventListener('click', () => select(current + 1, 1));
   dots.forEach((dot, i) => dot.addEventListener('click', () => select(i)));
   toggle.addEventListener('click', () => { paused = !paused; updateToggle(); schedule(); });
-  section.addEventListener('mouseenter', () => { hovering = true; schedule(); });
-  section.addEventListener('mouseleave', () => { hovering = false; schedule(); });
+  section.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') { hovering = true; schedule(); } });
+  section.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') { hovering = false; schedule(); } });
   section.addEventListener('focusin', schedule);
   section.addEventListener('focusout', () => setTimeout(schedule, 0));
   section.addEventListener('keydown', e => {
@@ -338,9 +367,9 @@ document.querySelector('#view-overview').addEventListener('click', () => {
   });
   document.addEventListener('visibilitychange', schedule);
   if (reduced.addEventListener) reduced.addEventListener('change', e => {
-    if (e.matches) { paused = true; updateToggle(); schedule(); }
+    if (e.matches) { stopMotion(); paused = true; updateToggle(); schedule(); }
   });
-  show(0); carousel.dataset.ready = ''; updateToggle();
+  show(0, false, 1, false); carousel.dataset.ready = ''; updateToggle();
   section.querySelector('.news-controls').hidden = false;
   section.querySelector('.news-dots').hidden = false;
   schedule();
