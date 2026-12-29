@@ -195,6 +195,26 @@ code{font-family:var(--mono);color:var(--blue);overflow-wrap:anywhere}
 .roadmap-branch-lines{display:block;width:100%;height:34px;stroke:var(--blue);fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 .roadmap-diagram figcaption{font-size:.87rem;margin-top:1rem;line-height:1.5;color:var(--muted)}
 @media(max-width:420px){.roadmap-dialog-header{gap:.65rem}.roadmap-block{padding:.6rem .4rem}.roadmap-block strong{font-size:.85rem}.roadmap-block small{font-size:.74rem}.roadmap-branches{gap:.45rem}.roadmap-dialog{max-height:91dvh}}
+
+/* Released client architecture and capabilities */
+.client-roadmap-dialog{width:min(800px,calc(100% - 2rem))}
+.client-roadmap-dialog .roadmap-diagram{max-width:680px}
+.client-roadmap-dialog .roadmap-block.external{width:100%}
+.client-bindings{display:flex;flex-wrap:wrap;justify-content:center;gap:.45rem;margin-top:.7rem}
+.client-bindings span{display:inline-block;border:1px solid #485c7c;background:#152137;color:#cbdcff;border-radius:5px;padding:.3rem .55rem;font-size:.78rem;line-height:1.35}
+.client-core{width:100%;border:1px solid #779fe9;background:#152947;border-radius:12px;padding:clamp(.65rem,2.4vw,1.15rem)}
+.client-core-title{display:block;color:var(--blue);font-size:clamp(1.05rem,3vw,1.3rem);margin-bottom:.75rem}
+.client-core-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem}
+.client-core-grid .roadmap-block{display:flex;flex-direction:column;justify-content:center}
+.client-network{margin-top:.65rem}
+.client-capabilities-title{font-size:1.22rem;margin:1.6rem 0 .85rem}
+.client-capabilities{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem}
+.client-capability{padding:1rem;border:1px solid var(--line);border-radius:8px;background:var(--bg);min-width:0}
+.client-capability svg{display:block;width:24px;height:24px;color:var(--blue);stroke:currentColor;fill:none;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;margin-bottom:.6rem}
+.client-capability h3{font-size:1rem;line-height:1.4;letter-spacing:-.01em}
+.client-capability p{font-size:.875rem;line-height:1.55;color:var(--muted);margin-top:.4rem}
+.client-positioning{border-left:3px solid var(--blue);margin:1rem 0 0;padding:.85rem 1rem;background:#172137;color:#dbe4f2;font-size:.94rem;line-height:1.6}
+@media(max-width:520px){.client-capabilities{grid-template-columns:minmax(0,1fr)}.client-capability{padding:.85rem}.client-core-grid{gap:.45rem}.client-bindings{gap:.35rem}.client-bindings span{font-size:.72rem}.client-positioning{padding:.75rem}}
 </style>
 </head>
 <body id="top">
@@ -228,6 +248,7 @@ code{font-family:var(--mono);color:var(--blue);overflow-wrap:anywhere}
       <div class="news-meta"><span class="news-status">Released</span><time datetime="2026-12-27">27 December 2026</time></div>
       <h3 id="news-client">MSUO™ Client C ABI</h3>
       <p>Bind the MSUO client to frontend technologies through its language-independent native interface. Source code and build instructions are available on GitHub.</p>
+      <button class="news-architecture-trigger" type="button" data-roadmap-dialog="roadmap-client-dialog" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="6" rx="1"/><rect x="2" y="16" width="7" height="6" rx="1"/><rect x="15" y="16" width="7" height="6" rx="1"/><path d="M12 8v4H5.5v4M12 12h6.5v4"/></svg>Architecture &amp; Capabilities</button>
     </div><a class="button" href="https://github.com/reza91ag/MSUO-Frontend-C-ABI">GitHub Repository ↗</a></article>
     <article class="news-slide" aria-labelledby="news-sdk"><div>
       <div class="news-meta"><span class="news-status">Released</span><time datetime="2026-11-30">30 November 2026</time></div>
@@ -314,6 +335,33 @@ code{font-family:var(--mono);color:var(--blue);overflow-wrap:anywhere}
 <section id="methodology" class="method"><div class="wrap"><div class="section-heading"><h2>MSUO™ Developmental Evolution and Engineering Methodology</h2></div><p>Click the link below to get an insight into our developmental methodology, directly extracted and illustrated from our Git history and telemetry log files.</p><a class="button quiet" href="/methodology/">MSUO™ Scenario-Driven Engineering Methodology</a></div></section>
 </main>
 <footer><div class="wrap foot"><span>© 2026 Sky Digital Dreams, All rights reserved.</span><a href="#top">Back to top</a></div></footer>
+<dialog class="roadmap-dialog client-roadmap-dialog" id="roadmap-client-dialog" aria-labelledby="roadmap-client-dialog-title">
+<div class="roadmap-dialog-header"><div><span class="news-status">Released · Developer Preview</span><h2 id="roadmap-client-dialog-title">MSUO™ Client — C ABI Architecture &amp; Capabilities</h2></div><form method="dialog"><button class="roadmap-dialog-close" aria-label="Close architecture and capabilities" autofocus>×</button></form></div>
+<figure class="roadmap-diagram" aria-label="MSUO Client architecture: the presentation layer binds through the C ABI to schema management, metadata, observers, response handling, authentication, configuration and optional network-to-edge. The client exchanges DUP requests and responses with the MSUO kernel and application logic.">
+<div class="roadmap-block external"><strong>Presentation Layer</strong><div class="client-bindings"><span>Flutter / Dart</span><span>TypeScript / JavaScript</span><span>C / C++</span><span>Other Native Bindings</span></div><small>Custom Rendering &amp; User Interaction</small></div>
+<div class="roadmap-link"><svg viewBox="0 0 22 34" aria-hidden="true"><path d="M11 3v28M6 8l5-5 5 5M6 26l5 5 5-5"/></svg><span>Native Bindings &amp; Observer Notifications</span></div>
+<div class="client-core"><strong class="client-core-title">MSUO Client · C ABI</strong><div class="client-core-grid">
+<div class="roadmap-block "><strong>Global Schema</strong><small>LiveJSON &amp; State Management</small></div>
+<div class="roadmap-block "><strong>Metadata</strong><small>Action Binding &amp; Resolution</small></div>
+<div class="roadmap-block "><strong>Observers</strong><small>Reactive Component Updates</small></div>
+<div class="roadmap-block "><strong>Response Handling</strong><small>Automatic &amp; Custom</small></div>
+<div class="roadmap-block "><strong>Authentication</strong><small>Token Storage</small></div>
+<div class="roadmap-block "><strong>Configuration</strong><small>Endpoint &amp; Hosting Port</small></div>
+</div><div class="roadmap-block client-network"><strong>Network-to-Edge</strong><small>Optional Cloudflare Tunnel Bootstrap &amp; Duplicate-Token Safeguard</small></div></div>
+<div class="roadmap-link"><svg viewBox="0 0 22 34" aria-hidden="true"><path d="M11 3v28M6 8l5-5 5 5M6 26l5 5 5-5"/></svg><span>DUP Request / Response</span></div>
+<div class="roadmap-block external"><strong>MSUO Kernel &amp; Application Logic</strong><small></small></div>
+</figure>
+<h3 class="client-capabilities-title">Released Capabilities</h3>
+<div class="client-capabilities">
+<article class="client-capability"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="6" rx="1"/><rect x="2" y="16" width="7" height="6" rx="1"/><rect x="15" y="16" width="7" height="6" rx="1"/><path d="M12 8v4H5.5v4M12 12h6.5v4"/></svg><h3>Universal Schema Management</h3><p>Load, resolve, modify, add and remove components by ID. Supports scalar values, JSON objects and arrays.</p></article>
+<article class="client-capability"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.2 7a8 8 0 0 1 13.2-2L20 7M4 17l1.6 2A8 8 0 0 0 18.8 17"/></svg><h3>Reactive Component Binding</h3><p>Automatically notify subscribed frontend components when their schema state changes.</p></article>
+<article class="client-capability"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h17m-4-4 4 4-4 4M21 17H4m4-4-4 4 4 4"/></svg><h3>Metadata-Driven Communication</h3><p>Bind components to backend logic through metadata and resolve outgoing DUPs automatically.</p></article>
+<article class="client-capability"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M6 7v10M18 7c0 5-5 5-9 5H6"/></svg><h3>Configurable Response Handling</h3><p>Automatically update the Global Schema or delegate responses to custom frontend behavior.</p></article>
+<article class="client-capability"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18a4.5 4.5 0 1 1 1-8.9A6 6 0 0 1 18.6 11a3.5 3.5 0 0 1-.1 7H6Z"/></svg><h3>Integrated Network-to-Edge</h3><p>Configuration-driven Cloudflare tunnel startup with duplicate-token detection.</p></article>
+<article class="client-capability"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="m9.5 3-.8 2.4-2.2 1.3-2.5-.5L2 9.5 3.7 12 2 14.5l2 3.3 2.5-.5 2.2 1.3.8 2.4h5l.8-2.4 2.2-1.3 2.5.5 2-3.3-1.7-2.5L22 9.5l-2-3.3-2.5.5-2.2-1.3-.8-2.4z"/></svg><h3>Native Application Infrastructure</h3><p>Authentication token storage, backend endpoint resolution and frontend hosting configuration.</p></article>
+</div>
+<blockquote class="client-positioning">Your frontend defines how the application is presented. The MSUO Client manages its schema, state, bindings and backend communication.</blockquote>
+</dialog>
 <dialog class="roadmap-dialog" id="roadmap-edge-dialog" aria-labelledby="roadmap-edge-dialog-title"><div class="roadmap-dialog-header"><div><span class="news-status upcoming">Upcoming</span><h2 id="roadmap-edge-dialog-title">Edge AI — Planned Architecture</h2></div><form method="dialog"><button class="roadmap-dialog-close" aria-label="Close architecture diagram" autofocus>×</button></form></div><figure class="roadmap-diagram" aria-label="Planned Jetson architecture. External systems communicate bidirectionally with MSUO. The kernel executes application logic nodes that call existing inference libraries.">
 <div class="roadmap-block external"><strong>External Systems</strong><small>Cloud · IoT Devices · Web Applications</small></div>
 <div class="roadmap-link"><svg viewBox="0 0 22 34" aria-hidden="true"><path d="M11 3v28M6 8l5-5 5 5M6 26l5 5 5-5"/></svg><span>Bidirectional DUP Communication</span></div>
