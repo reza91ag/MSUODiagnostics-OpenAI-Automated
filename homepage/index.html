@@ -456,7 +456,7 @@ document.querySelector('#view-overview').addEventListener('click', () => {
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
   const interval = 6000;
   const duration = 650;
-  let current = 0, paused = reduced.matches, hovering = false, timer;
+  let current = 0, paused = reduced.matches, timer;
   let animations = [], revision = 0;
   let gesture = null;
   function stopMotion() {
@@ -499,7 +499,7 @@ document.querySelector('#view-overview').addEventListener('click', () => {
     clearTimeout(timer);
     const focus = document.activeElement;
     const keyboardFocus = focus && section.contains(focus) && focus.matches(':focus-visible');
-    if (!paused && !hovering && !gesture && !document.hidden && !keyboardFocus && !document.querySelector('.roadmap-dialog[open]')) {
+    if (!paused && !gesture && !document.hidden && !keyboardFocus && !document.querySelector('.roadmap-dialog[open]')) {
       timer = setTimeout(() => { show(current + 1, false, 1); schedule(); }, interval);
     }
   }
@@ -623,8 +623,7 @@ document.querySelector('#view-overview').addEventListener('click', () => {
   section.querySelector('[data-news-next]').addEventListener('click', () => select(current + 1, 1));
   dots.forEach((dot, i) => dot.addEventListener('click', () => select(i)));
   toggle.addEventListener('click', () => { paused = !paused; updateToggle(); schedule(); });
-  section.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') { hovering = true; schedule(); } });
-  section.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') { hovering = false; schedule(); } });
+  // Passive mouse hover does not pause rotation; pause via the explicit control.
   section.querySelectorAll('[data-roadmap-dialog]').forEach(button => {
     const dialog = document.getElementById(button.dataset.roadmapDialog);
     button.addEventListener('click', () => { dialog.showModal(); schedule(); });
